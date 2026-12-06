@@ -196,14 +196,21 @@ class RowDataSource {
     );
   }
 
-  Future<HomeRow> loadResume(String serverId, {int? startIndex}) async {
-    unawaited(PlayHistoryService.instance.refresh(_client));
-    // /Items/Resume omits anything flagged "Played", so a film rewatched
-    // (flag still set, position > 0) vanished from the row while Emby's own
-    // app, which filters on IsResumable, kept it.
-    Map<String, dynamic> response;
+  /// /Items/Resume (carries Emby's next-up entries at position 0) united with
+  /// IsResumable (keeps a rewatched film still flagged Played).
+  Future<Map<String, dynamic>> _resumeUnion({
+    String? parentId,
+    int? startIndex,
+  }) async {
+    final base = await _getResumeItemsWithFallback(
+      parentId: parentId,
+      mediaTypes: 'Video',
+      startIndex: startIndex,
+      limit: _defaultLimit,
+    );
     try {
-      response = await _getItemsWithFallback(
+      final extra = await _getItemsWithFallback(
+        parentId: parentId,
         includeItemTypes: const ['Movie', 'Episode'],
         filters: const ['IsResumable'],
         sortBy: 'DatePlayed',
@@ -212,13 +219,23 @@ class RowDataSource {
         startIndex: startIndex,
         limit: _defaultLimit,
       );
+      final items = <dynamic>[...(base['Items'] as List? ?? const [])];
+      final seen = items.map((e) => (e as Map)['Id']).toSet();
+      for (final e in (extra['Items'] as List? ?? const [])) {
+        if (seen.add((e as Map)['Id'])) items.add(e);
+      }
+      return {...base, 'Items': items, 'TotalRecordCount': items.length};
     } catch (_) {
-      response = await _getResumeItemsWithFallback(
-        mediaTypes: 'Video',
-        startIndex: startIndex,
-        limit: _defaultLimit,
-      );
+      return base;
     }
+  }
+
+  Future<HomeRow> loadResume(String serverId, {int? startIndex}) async {
+    unawaited(PlayHistoryService.instance.refresh(_client));
+    // /Items/Resume omits anything flagged "Played", so a film rewatched
+    // (flag still set, position > 0) vanished from the row while Emby's own
+    // app, which filters on IsResumable, kept it.
+    final response = await _resumeUnion(startIndex: startIndex);
     return _buildRow(
       id: 'resume',
       title: _l10n.continueWatching,
@@ -266,22 +283,7 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadResumeRelaxed(String serverId) async {
-    Map<String, dynamic> response;
-    try {
-      response = await _getItemsWithFallback(
-        includeItemTypes: const ['Movie', 'Episode'],
-        filters: const ['IsResumable'],
-        sortBy: 'DatePlayed',
-        sortOrder: 'Descending',
-        recursive: true,
-        limit: _defaultLimit,
-      );
-    } catch (_) {
-      response = await getResumeItemsRelaxed(
-        mediaTypes: 'Video',
-        limit: _defaultLimit,
-      );
-    }
+    final response = await _resumeUnion();
     return _buildRow(
       id: 'resume',
       title: _l10n.continueWatching,
@@ -1068,24 +1070,7 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadLibraryResume(String parentId, String serverId) async {
-    Map<String, dynamic> response;
-    try {
-      response = await _getItemsWithFallback(
-        parentId: parentId,
-        includeItemTypes: const ['Movie', 'Episode'],
-        filters: const ['IsResumable'],
-        sortBy: 'DatePlayed',
-        sortOrder: 'Descending',
-        recursive: true,
-        limit: _defaultLimit,
-      );
-    } catch (_) {
-      response = await _getResumeItemsWithFallback(
-        parentId: parentId,
-        mediaTypes: 'Video',
-        limit: _defaultLimit,
-      );
-    }
+    final response = await _resumeUnion(parentId: parentId);
     return _buildRow(
       id: 'resume_$parentId',
       title: _l10n.continueWatching,

@@ -210,28 +210,13 @@ class MultiServerRepository {
     final results = await _gatherPerServer(
       sessions,
       (session) async {
-        Map<String, dynamic> response;
-        try {
-          response = await session.client.itemsApi.getItems(
-            includeItemTypes: const ['Movie', 'Episode'],
-            filters: const ['IsResumable'],
-            sortBy: 'DatePlayed',
-            sortOrder: 'Descending',
-            recursive: true,
-            limit: perServer,
-            fields: _fields,
-            enableImageTypes: _imageTypes,
-            imageTypeLimit: _imageTypeLimit,
-          );
-        } catch (_) {
-          response = await session.client.itemsApi.getResumeItems(
-            mediaTypes: 'Video',
-            limit: perServer,
-            fields: _fields,
-            enableImageTypes: _imageTypes,
-            imageTypeLimit: _imageTypeLimit,
-          );
-        }
+        final response = await session.client.itemsApi.getResumeItems(
+          mediaTypes: 'Video',
+          limit: perServer,
+          fields: _fields,
+          enableImageTypes: _imageTypes,
+          imageTypeLimit: _imageTypeLimit,
+        );
         return _parseItems(response, session.server.id);
       },
       label: 'resume',

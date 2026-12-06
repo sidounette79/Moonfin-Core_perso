@@ -76,6 +76,12 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '06.12 10h30',
+    title: '« Continuer à regarder » vide corrigé : la liste reprend les '
+        'entrées d\'Emby (dont les prochains épisodes de séries en cours) et '
+        'y ajoute les films revus.',
+  ),
+  OtaChangelogEntry(
     date: '06.12 09h00',
     title: 'Accueil TV : le D-pad ne part plus en diagonale dans la grille des '
         'bibliothèques. « Continuer à regarder » montre aussi un film que tu '
