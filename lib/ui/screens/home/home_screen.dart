@@ -4120,6 +4120,56 @@ class _ContentRowsState extends State<_ContentRows>
   // calculé ici tombait alors trop haut, et le D-pad BAS (qui saute
   // directement à l'index i + itemsPerLine) atterrissait sur la mauvaise
   // tuile - signalé par Sid comme un saut "en diagonale".
+  // 06.12, Sid ("page d'accueil sur TV : quand j'active la vision de toutes
+  // les bibliothèques, le d-pad va en diagonale quand je clique sur bas") -
+  // i + itemsPerLine suppose que le calcul théorique du nombre de tuiles par
+  // ligne colle au vrai découpage du Wrap, ce qui dérive dès que la largeur
+  // réelle d'une tuile ou l'espacement change. Le voisin est donc cherché
+  // sur la géométrie réellement affichée : ligne la plus proche dans le sens
+  // demandé, puis tuile au centre horizontal le plus proche.
+  Rect? _gridTileRect(FocusNode node) {
+    final ro = node.context?.findRenderObject();
+    if (ro is! RenderBox || !ro.hasSize || !ro.attached) return null;
+    return ro.localToGlobal(Offset.zero) & ro.size;
+  }
+
+  /// Index du voisin de la tuile [i] dans la direction (dx, dy), ou null s'il
+  /// n'y en a pas dans la grille. Retourne -2 si la géométrie est indisponible.
+  int? _gridNeighbour(List<FocusNode> nodes, int i, {int dx = 0, int dy = 0}) {
+    final rects = [for (final n in nodes) _gridTileRect(n)];
+    final cur = rects[i];
+    if (cur == null) return -2;
+    const tol = 4.0;
+    int? best;
+    double bestPrimary = double.infinity;
+    double bestSecondary = double.infinity;
+    for (var j = 0; j < nodes.length; j++) {
+      final r = rects[j];
+      if (j == i || r == null) continue;
+      double primary;
+      double secondary;
+      if (dy != 0) {
+        final delta = (r.top - cur.top) * dy;
+        if (delta <= tol) continue;
+        primary = delta;
+        secondary = (r.center.dx - cur.center.dx).abs();
+      } else {
+        if ((r.top - cur.top).abs() > tol) continue;
+        final delta = (r.left - cur.left) * dx;
+        if (delta <= tol) continue;
+        primary = delta;
+        secondary = 0;
+      }
+      if (primary < bestPrimary - tol ||
+          ((primary - bestPrimary).abs() <= tol && secondary < bestSecondary)) {
+        best = j;
+        bestPrimary = primary;
+        bestSecondary = secondary;
+      }
+    }
+    return best;
+  }
+
   double _libraryGridTileSpacing(double tileWidth) => 12.0 + tileWidth * 0.06;
 
   int _libraryGridItemsPerLine(double availableWidth, double tileWidth) {
@@ -5327,8 +5377,10 @@ class _ContentRowsState extends State<_ContentRows>
                   // diagonal jumps. Same fix as UP/DOWN got tonight: try
                   // the neighbour tile in this same Wrap first.
                   if (event.logicalKey.isLeftKey) {
-                    final atLineStart =
-                        itemsPerLine > 0 && i % itemsPerLine == 0;
+                    final leftGeo = _gridNeighbour(nodes, i, dx: -1);
+                    final atLineStart = leftGeo == -2
+                        ? itemsPerLine > 0 && i % itemsPerLine == 0
+                        : leftGeo == null;
                     if (atLineStart) {
                       NavDebugLog.log(
                         'libraryGrid[$rowIndex] tile=$i LEFT at line start -> navbar',
@@ -5339,7 +5391,7 @@ class _ContentRowsState extends State<_ContentRows>
                       // case below.
                       return KeyEventResult.handled;
                     }
-                    final withinGrid = i - 1;
+                    final withinGrid = leftGeo == -2 ? i - 1 : leftGeo!;
                     if (withinGrid >= 0) {
                       NavDebugLog.log(
                         'libraryGrid[$rowIndex] tile=$i LEFT -> tile=$withinGrid (same grid)',
@@ -5350,11 +5402,15 @@ class _ContentRowsState extends State<_ContentRows>
                     return KeyEventResult.handled;
                   }
                   if (event.logicalKey.isRightKey) {
-                    final atLineEnd =
-                        itemsPerLine > 0 &&
-                        i % itemsPerLine == itemsPerLine - 1;
-                    final withinGrid = i + 1;
-                    if (!atLineEnd && withinGrid < nodes.length) {
+                    final rightGeo = _gridNeighbour(nodes, i, dx: 1);
+                    final atLineEnd = rightGeo == -2
+                        ? itemsPerLine > 0 &&
+                              i % itemsPerLine == itemsPerLine - 1
+                        : rightGeo == null;
+                    final withinGrid = rightGeo == -2 ? i + 1 : (rightGeo ?? -1);
+                    if (!atLineEnd &&
+                        withinGrid >= 0 &&
+                        withinGrid < nodes.length) {
                       NavDebugLog.log(
                         'libraryGrid[$rowIndex] tile=$i RIGHT -> tile=$withinGrid (same grid)',
                       );
@@ -5376,8 +5432,11 @@ class _ContentRowsState extends State<_ContentRows>
                   // a tile directly above/below in this same Wrap was never
                   // tried first.
                   if (event.logicalKey.isUpKey) {
-                    final withinGrid = i - itemsPerLine;
-                    if (itemsPerLine > 0 && withinGrid >= 0) {
+                    final geo = _gridNeighbour(nodes, i, dy: -1);
+                    final withinGrid = geo == -2 ? i - itemsPerLine : geo;
+                    if (withinGrid != null &&
+                        withinGrid >= 0 &&
+                        withinGrid < nodes.length) {
                       NavDebugLog.log(
                         'libraryGrid[$rowIndex] tile=$i UP -> tile=$withinGrid (same grid)',
                       );
@@ -5409,8 +5468,11 @@ class _ContentRowsState extends State<_ContentRows>
                         : KeyEventResult.ignored;
                   }
                   if (event.logicalKey.isDownKey) {
-                    final withinGrid = i + itemsPerLine;
-                    if (itemsPerLine > 0 && withinGrid < nodes.length) {
+                    final geo = _gridNeighbour(nodes, i, dy: 1);
+                    final withinGrid = geo == -2 ? i + itemsPerLine : geo;
+                    if (withinGrid != null &&
+                        withinGrid >= 0 &&
+                        withinGrid < nodes.length) {
                       NavDebugLog.log(
                         'libraryGrid[$rowIndex] tile=$i DOWN -> tile=$withinGrid (same grid)',
                       );
@@ -6026,6 +6088,7 @@ class _ContentRowsState extends State<_ContentRows>
                     isBanner: ar == kBannerAspectRatio,
                     isFavorite: item.isFavorite,
                     isPlayed: item.isPlayed,
+                    itemId: item.id,
                     unplayedCount: item.unplayedItemCount,
                     playedPercentage: item.playedPercentage,
                     watchedBehavior: watchedBehavior,

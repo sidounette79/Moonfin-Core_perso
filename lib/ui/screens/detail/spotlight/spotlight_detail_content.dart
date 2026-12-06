@@ -20,6 +20,7 @@ import '../../../../preference/preference_constants.dart';
 import '../../../../preference/user_preferences.dart';
 import '../upcoming_episode_badge.dart';
 import '../../../../util/overview_text.dart';
+import '../../../widgets/watch_dates_line.dart';
 import '../../../../util/seerr_credits.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../navigation/destinations.dart';
@@ -900,6 +901,13 @@ class _SpotlightDetailContentState extends State<SpotlightDetailContent> {
   }
 
   Widget _buildOverview(BuildContext context, String overview) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [_buildOverviewBox(context, overview), WatchDatesLine(item: _vm.item)],
+    );
+  }
+
+  Widget _buildOverviewBox(BuildContext context, String overview) {
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: _landscape ? 800 : double.infinity,

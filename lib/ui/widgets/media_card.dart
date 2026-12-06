@@ -16,6 +16,7 @@ import 'bounded_network_image.dart';
 import 'focus/glass_focus_halo.dart';
 import 'marquee_text.dart';
 import 'media_badge.dart';
+import '../../data/services/play_history_service.dart';
 import 'seerr/seerr_status_dot.dart';
 import '../mixins/focus_state_mixin.dart';
 
@@ -65,6 +66,7 @@ class MediaCard extends StatefulWidget {
   final VoidCallback? onLongPress;
   final bool isFavorite;
   final bool isPlayed;
+  final String? itemId;
   final int? unplayedCount;
   final double? playedPercentage;
   final WatchedIndicatorBehavior watchedBehavior;
@@ -118,6 +120,7 @@ class MediaCard extends StatefulWidget {
     this.onLongPress,
     this.isFavorite = false,
     this.isPlayed = false,
+    this.itemId,
     this.unplayedCount,
     this.playedPercentage,
     this.watchedBehavior = WatchedIndicatorBehavior.always,
@@ -382,6 +385,7 @@ class _MediaCardState extends State<MediaCard> with FocusStateMixin {
                       aspectRatio: widget.aspectRatio,
                       isFavorite: widget.isFavorite,
                       isPlayed: widget.isPlayed,
+                      itemId: widget.itemId,
                       unplayedCount: widget.unplayedCount,
                       playedPercentage: widget.playedPercentage,
                       watchedBehavior: widget.watchedBehavior,
@@ -636,6 +640,7 @@ class _CardImage extends StatelessWidget {
   final double aspectRatio;
   final bool isFavorite;
   final bool isPlayed;
+  final String? itemId;
   final int? unplayedCount;
   final double? playedPercentage;
   final WatchedIndicatorBehavior watchedBehavior;
@@ -659,6 +664,7 @@ class _CardImage extends StatelessWidget {
     required this.aspectRatio,
     required this.isFavorite,
     required this.isPlayed,
+    this.itemId,
     this.unplayedCount,
     this.playedPercentage,
     required this.watchedBehavior,
@@ -907,7 +913,19 @@ class _CardImage extends StatelessWidget {
 
   Widget _buildWatchedIndicator() {
     if (isPlayed) {
-      return MediaWatchedBadge(size: 22);
+      final id = itemId;
+      if (id == null || (itemType != 'Movie' && itemType != 'Episode')) {
+        return MediaWatchedBadge(size: 22);
+      }
+      return ListenableBuilder(
+        listenable: PlayHistoryService.instance,
+        builder: (context, _) {
+          final views = PlayHistoryService.instance.viewCount(id);
+          return views >= 2
+              ? MediaRewatchBadge(extraViews: views - 1)
+              : MediaWatchedBadge(size: 22);
+        },
+      );
     }
     if (unplayedCount != null && unplayedCount! > 0) {
       return MediaUnplayedBadge(count: unplayedCount!);

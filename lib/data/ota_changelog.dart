@@ -76,6 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '06.12 06h00',
+    title: 'Accueil TV : le D-pad ne part plus en diagonale dans la grille des '
+        'bibliothèques. « Continuer à regarder » montre aussi un film que tu '
+        'revois (Emby l\'excluait parce qu\'il était déjà « vu »). Nouveau '
+        'badge double coche « +1 », « +2 » sur les films et épisodes vus '
+        'plusieurs fois, et les dates de visionnage dans les détails.',
+  ),
+  OtaChangelogEntry(
     date: '26.11 14h01',
     title: 'Widgets « séries à voir » : encore vides. Les trois tentatives '
         'précédentes se greffaient sur un moment d\'authentification, que '

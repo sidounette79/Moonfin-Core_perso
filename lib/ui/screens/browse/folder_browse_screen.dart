@@ -469,6 +469,7 @@ class _FolderBrowseScreenState extends State<FolderBrowseScreen> {
               focusNode: _getGridItemFocusNode(index),
               cardFocusExpansion: cardFocusExpansion,
               isPlayed: item.isPlayed,
+              itemId: item.id,
               isFavorite: item.isFavorite,
               unplayedCount: item.unplayedItemCount,
               playedPercentage: item.playedPercentage,

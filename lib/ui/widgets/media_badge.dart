@@ -64,6 +64,48 @@ class MediaWatchedBadge extends StatelessWidget {
   }
 }
 
+/// Pastille « vu plusieurs fois »: double coche et « +N » (N = visions - 1).
+class MediaRewatchBadge extends StatelessWidget {
+  final int extraViews;
+  final double size;
+
+  const MediaRewatchBadge({super.key, required this.extraViews, this.size = 22.0});
+
+  @override
+  Widget build(BuildContext context) {
+    _watchTheme(context);
+    final bg = AppColorScheme.badgeWatched;
+    final fg = AppColorScheme.onBadge;
+    return Container(
+      height: size,
+      padding: EdgeInsets.symmetric(horizontal: size * 0.3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(size / 2),
+        border: Border.all(color: fg, width: 1.5),
+        boxShadow: kMediaBadgeShadow,
+      ),
+      alignment: Alignment.center,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.done_all_rounded, color: fg, size: (size * 0.66).clamp(12.0, 22.0)),
+          const SizedBox(width: 2),
+          Text(
+            '+$extraViews',
+            style: TextStyle(
+              color: fg,
+              fontSize: (size * 0.5).clamp(10.0, 16.0),
+              fontWeight: FontWeight.w700,
+              height: 1.0,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The pill badge indicating the number of unwatched episodes in a show or season.
 class MediaUnplayedBadge extends StatelessWidget {
   final int count;

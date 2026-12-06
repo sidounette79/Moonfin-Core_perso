@@ -1382,6 +1382,7 @@ class _SearchScreenState extends State<SearchScreen> with GridFocusNodeMixin {
       aspectRatio: ar,
       isFavorite: item.isFavorite,
       isPlayed: item.isPlayed,
+      itemId: item.id,
       unplayedCount: item.unplayedItemCount,
       playedPercentage: item.playedPercentage,
       itemType: item.type,

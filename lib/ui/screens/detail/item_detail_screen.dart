@@ -125,6 +125,7 @@ import '../../../util/audio_track_logic.dart';
 import '../../../util/artwork_request_size.dart';
 import '../../../util/platform_detection.dart';
 import 'detail_layout_metrics.dart';
+import '../../widgets/watch_dates_line.dart';
 
 const _textShadows = [Shadow(blurRadius: 4, color: Colors.black54)];
 
@@ -4181,6 +4182,7 @@ class _HeaderSection extends StatelessWidget {
           ),
           const SizedBox(height: 8),
         ],
+        WatchDatesLine(item: item),
       ],
     );
 

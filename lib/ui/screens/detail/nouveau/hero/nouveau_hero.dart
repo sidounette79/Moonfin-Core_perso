@@ -14,6 +14,7 @@ import '../../../../widgets/logo_view.dart';
 import '../../../../widgets/navigation_layout.dart';
 import '../../../../widgets/offline_aware_image.dart';
 import '../../../../widgets/rating_display.dart';
+import '../../../../widgets/watch_dates_line.dart';
 import '../../../../widgets/seerr/seerr_item_status.dart';
 import '../../../../widgets/seerr/seerr_status_dot.dart';
 import '../../../../widgets/seerr/seerr_status_pill.dart';
@@ -610,6 +611,7 @@ class NouveauHeroState extends State<NouveauHero> {
             ),
           ),
         ],
+        WatchDatesLine(item: widget.item),
 
         const SizedBox(height: 24),
 
@@ -724,6 +726,7 @@ class NouveauHeroState extends State<NouveauHero> {
               ),
             ),
           ],
+          WatchDatesLine(item: widget.item),
         ],
       ),
     );

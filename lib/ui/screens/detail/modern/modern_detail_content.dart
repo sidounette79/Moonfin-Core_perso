@@ -29,6 +29,7 @@ import '../../../../util/direct_play_reasons_formatter.dart';
 import '../../../../util/episode_playability.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/overview_text.dart';
+import '../../../widgets/watch_dates_line.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/platform_detection.dart';
 import '../../../../util/focus/dpad_keys.dart';
@@ -4008,7 +4009,10 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
     VoidCallback? onArrowRight,
     VoidCallback? onArrowDown,
   }) {
-    return ConstrainedBox(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: _landscape ? maxWidth : double.infinity,
       ),
@@ -4035,6 +4039,9 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
           color: AppColorScheme.onBackground.withValues(alpha: 0.85),
         ),
       ),
+    ),
+        WatchDatesLine(item: _vm.item),
+      ],
     );
   }
 

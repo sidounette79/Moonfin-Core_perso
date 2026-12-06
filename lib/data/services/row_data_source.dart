@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
 import 'package:server_core/server_core.dart';
 import 'package:dio/dio.dart';
+import 'play_history_service.dart';
 
 import '../../preference/home_section_config.dart';
 import '../../preference/user_preferences.dart';
@@ -196,11 +197,28 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadResume(String serverId, {int? startIndex}) async {
-    final response = await _getResumeItemsWithFallback(
-      mediaTypes: 'Video',
-      startIndex: startIndex,
-      limit: _defaultLimit,
-    );
+    unawaited(PlayHistoryService.instance.refresh(_client));
+    // /Items/Resume omits anything flagged "Played", so a film rewatched
+    // (flag still set, position > 0) vanished from the row while Emby's own
+    // app, which filters on IsResumable, kept it.
+    Map<String, dynamic> response;
+    try {
+      response = await _getItemsWithFallback(
+        includeItemTypes: const ['Movie', 'Episode'],
+        filters: const ['IsResumable'],
+        sortBy: 'DatePlayed',
+        sortOrder: 'Descending',
+        recursive: true,
+        startIndex: startIndex,
+        limit: _defaultLimit,
+      );
+    } catch (_) {
+      response = await _getResumeItemsWithFallback(
+        mediaTypes: 'Video',
+        startIndex: startIndex,
+        limit: _defaultLimit,
+      );
+    }
     return _buildRow(
       id: 'resume',
       title: _l10n.continueWatching,
