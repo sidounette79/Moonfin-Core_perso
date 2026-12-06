@@ -78,7 +78,7 @@ class PlayHistoryService extends ChangeNotifier {
       final sessions = <String, List<(DateTime, double)>>{};
       for (final row in results) {
         final r = row as List;
-        final when = DateTime.tryParse('${r[1]}'.replaceFirst(' ', 'T') + 'Z');
+        final when = DateTime.tryParse('${'${r[1]}'.replaceFirst(' ', 'T')}Z');
         final secs = double.tryParse('${r[2]}') ?? 0;
         if (when == null || secs <= 0) continue;
         (sessions[r[0].toString()] ??= []).add((when, secs));
@@ -109,10 +109,10 @@ class PlayHistoryService extends ChangeNotifier {
         final runtime = _runtimeSecs[id] ?? 0;
         if (runtime <= 0) return;
         var acc = 0.0;
-        for (final (when, secs) in list) {
+        for (final (at, secs) in list) {
           acc += secs;
           if (acc >= runtime * _completionRatio) {
-            (map[id] ??= []).add(when.toLocal());
+            (map[id] ??= []).add(at.toLocal());
             acc = 0;
           }
         }
