@@ -266,10 +266,22 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadResumeRelaxed(String serverId) async {
-    final response = await getResumeItemsRelaxed(
-      mediaTypes: 'Video',
-      limit: _defaultLimit,
-    );
+    Map<String, dynamic> response;
+    try {
+      response = await _getItemsWithFallback(
+        includeItemTypes: const ['Movie', 'Episode'],
+        filters: const ['IsResumable'],
+        sortBy: 'DatePlayed',
+        sortOrder: 'Descending',
+        recursive: true,
+        limit: _defaultLimit,
+      );
+    } catch (_) {
+      response = await getResumeItemsRelaxed(
+        mediaTypes: 'Video',
+        limit: _defaultLimit,
+      );
+    }
     return _buildRow(
       id: 'resume',
       title: _l10n.continueWatching,
@@ -1056,11 +1068,24 @@ class RowDataSource {
   }
 
   Future<HomeRow> loadLibraryResume(String parentId, String serverId) async {
-    final response = await _getResumeItemsWithFallback(
-      parentId: parentId,
-      mediaTypes: 'Video',
-      limit: _defaultLimit,
-    );
+    Map<String, dynamic> response;
+    try {
+      response = await _getItemsWithFallback(
+        parentId: parentId,
+        includeItemTypes: const ['Movie', 'Episode'],
+        filters: const ['IsResumable'],
+        sortBy: 'DatePlayed',
+        sortOrder: 'Descending',
+        recursive: true,
+        limit: _defaultLimit,
+      );
+    } catch (_) {
+      response = await _getResumeItemsWithFallback(
+        parentId: parentId,
+        mediaTypes: 'Video',
+        limit: _defaultLimit,
+      );
+    }
     return _buildRow(
       id: 'resume_$parentId',
       title: _l10n.continueWatching,
