@@ -303,12 +303,34 @@ class EmbyItemsApi implements ItemsApi {
       // A set keeps the order it was filled in, so this stays newest play
       // first while dropping the repeats a binged series produces.
       final seriesIds = <String>{};
+
+      // Series begun but not finished come first. The 100 newest plays alone
+      // miss them whenever another series was binged since (or when plays
+      // carry no date), and those are the ones the row exists for.
+      try {
+        final series = await getItems(
+          includeItemTypes: const ['Series'],
+          recursive: true,
+          sortBy: 'DatePlayed',
+          sortOrder: 'Descending',
+          limit: 2000,
+          fields: 'RecursiveItemCount',
+        );
+        for (final item in series['Items'] as List? ?? const []) {
+          if (item is! Map) continue;
+          final unplayed = (item['UserData'] as Map?)?['UnplayedItemCount'];
+          final total = item['RecursiveItemCount'];
+          final id = item['Id']?.toString();
+          if (id == null || unplayed is! int || total is! int) continue;
+          if (unplayed > 0 && unplayed < total) seriesIds.add(id);
+        }
+      } catch (_) {}
       for (final item in played['Items'] as List? ?? const []) {
         if (item is! Map) continue;
         final id = item['SeriesId']?.toString();
         if (id == null || id.isEmpty) continue;
         seriesIds.add(id);
-        if (seriesIds.length >= _nextUpSeriesSweepLimit) break;
+        if (seriesIds.length >= _nextUpSeriesSweepLimit * 2) break;
       }
       if (seriesIds.isEmpty) return empty;
 
