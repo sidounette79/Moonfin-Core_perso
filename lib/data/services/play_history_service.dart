@@ -4,14 +4,13 @@ import 'package:server_core/server_core.dart';
 
 /// Historique de visionnage par film/épisode, lu dans le plugin Playback
 /// Reporting d'Emby. Les listes Emby ne renvoient jamais `PlayCount`, d'où
-/// cette source séparée. Une « vision » = un jour où l'item a été regardé au
-/// moins [_minSecondsPerView] secondes en tout (une pause reprise le soir
-/// même ne compte pas deux fois).
+/// cette source séparée. Une « vision » = un visionnage terminé (temps de
+/// lecture cumulé ≥ 80 % de la durée), pas un jour de lecture.
 class PlayHistoryService extends ChangeNotifier {
   PlayHistoryService._();
   static final PlayHistoryService instance = PlayHistoryService._();
 
-  static const _minSecondsPerView = 600;
+  static const _completionRatio = 0.8;
   static const _refreshEvery = Duration(minutes: 10);
 
   final Dio _dio = Dio(BaseOptions(
@@ -19,6 +18,7 @@ class PlayHistoryService extends ChangeNotifier {
     receiveTimeout: const Duration(seconds: 20),
   ));
 
+  final Map<String, double> _runtimeSecs = {};
   Map<String, List<DateTime>> _views = const {};
   DateTime? _loadedAt;
   String? _loadedFor;
@@ -53,21 +53,21 @@ class PlayHistoryService extends ChangeNotifier {
     if (fresh && !force) return;
     _loading = true;
     try {
-      final sql = "SELECT ItemId, substr(DateCreated,1,10) AS d, SUM(PlayDuration) AS s "
-          "FROM PlaybackActivity WHERE UserId = '${userId.replaceAll('-', '')}' "
-          "OR UserId = '$userId' GROUP BY ItemId, d HAVING SUM(PlayDuration) >= $_minSecondsPerView "
-          "ORDER BY d DESC";
+      final headers = {
+        'Authorization': buildServerAuthorizationHeader(
+          scheme: 'MediaBrowser',
+          deviceInfo: client.deviceInfo,
+          accessToken: token,
+        ),
+        'Content-Type': 'application/json',
+      };
+      final sql = "SELECT ItemId, DateCreated, PlayDuration FROM PlaybackActivity "
+          "WHERE UserId = '${userId.replaceAll('-', '')}' OR UserId = '$userId' "
+          "ORDER BY ItemId, DateCreated";
       final response = await _dio.post(
         '${client.baseUrl}/user_usage_stats/submit_custom_query',
         data: {'CustomQueryString': sql, 'ReplaceUserId': false},
-        options: Options(headers: {
-          'Authorization': buildServerAuthorizationHeader(
-            scheme: 'MediaBrowser',
-            deviceInfo: client.deviceInfo,
-            accessToken: token,
-          ),
-          'Content-Type': 'application/json',
-        }),
+        options: Options(headers: headers),
       );
       final results = (response.data is Map ? response.data['results'] : null) as List?;
       if (results == null) {
@@ -75,14 +75,49 @@ class PlayHistoryService extends ChangeNotifier {
         _loadedFor = key;
         return;
       }
-      final map = <String, List<DateTime>>{};
+      final sessions = <String, List<(DateTime, double)>>{};
       for (final row in results) {
         final r = row as List;
-        final id = r[0].toString();
-        final day = DateTime.tryParse('${r[1]}T12:00:00Z');
-        if (day == null) continue;
-        (map[id] ??= []).add(day.toLocal());
+        final when = DateTime.tryParse('${r[1]}'.replaceFirst(' ', 'T') + 'Z');
+        final secs = double.tryParse('${r[2]}') ?? 0;
+        if (when == null || secs <= 0) continue;
+        (sessions[r[0].toString()] ??= []).add((when, secs));
       }
+
+      final missing = sessions.keys.where((id) => !_runtimeSecs.containsKey(id)).toList();
+      for (var i = 0; i < missing.length; i += 100) {
+        final chunk = missing.sublist(i, (i + 100).clamp(0, missing.length));
+        final items = await _dio.get(
+          '${client.baseUrl}/Users/$userId/Items',
+          queryParameters: {'Ids': chunk.join(','), 'Fields': 'RunTimeTicks', 'Recursive': 'true'},
+          options: Options(headers: headers),
+        );
+        for (final it in (items.data['Items'] as List? ?? const [])) {
+          final ticks = (it['RunTimeTicks'] as num?)?.toDouble();
+          if (ticks != null && ticks > 0) _runtimeSecs[it['Id'].toString()] = ticks / 1e7;
+        }
+        for (final id in chunk) {
+          _runtimeSecs.putIfAbsent(id, () => 0);
+        }
+      }
+
+      // Une vision = le temps de lecture cumulé atteint 80 % de la durée.
+      // Un film regardé en deux soirs compte une fois; la vision suivante
+      // repart de zéro.
+      final map = <String, List<DateTime>>{};
+      sessions.forEach((id, list) {
+        final runtime = _runtimeSecs[id] ?? 0;
+        if (runtime <= 0) return;
+        var acc = 0.0;
+        for (final (when, secs) in list) {
+          acc += secs;
+          if (acc >= runtime * _completionRatio) {
+            (map[id] ??= []).add(when.toLocal());
+            acc = 0;
+          }
+        }
+        map[id]?.sort((a, b) => b.compareTo(a));
+      });
       _views = map;
       _loadedAt = DateTime.now();
       _loadedFor = key;
