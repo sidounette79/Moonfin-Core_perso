@@ -20,6 +20,7 @@ import '../utils/blocked_ratings.dart';
 import '../utils/playlist_utils.dart';
 import '../../preference/seerr_preferences.dart';
 import '../../util/episode_playability.dart';
+import '../services/play_history_service.dart';
 import '../services/plugin_sync_service.dart';
 import '../services/user_data_sync.dart';
 import '../services/seerr/seerr_api_models.dart';
@@ -1158,6 +1159,29 @@ class ItemDetailViewModel extends ChangeNotifier {
   Future<void> _loadNextUp() async {
     final previousId = _nextUp?.id;
     AggregatedItem? nextUp;
+    // 08.12, Sid : Emby ne gère pas la 2e lecture (il propose le dernier
+    // épisode « vu » de la 1re passe). Patoune TV suit les cycles : on le
+    // consulte d'abord, Emby ne sert plus que de secours.
+    try {
+      final patouneId =
+          await PlayHistoryService.instance.patouneNextEpisodeId(_client, itemId);
+      if (patouneId != null) {
+        final raw = await _client.itemsApi.getItem(patouneId, fields: _nextUpFields);
+        final candidate = AggregatedItem(
+          id: raw['Id']?.toString() ?? '',
+          serverId: _serverId ?? _client.baseUrl,
+          rawData: raw,
+        );
+        if (candidate.id.isNotEmpty && isEligibleNextEpisodeCandidate(candidate)) {
+          nextUp = candidate;
+        }
+      }
+    } catch (_) {}
+    if (nextUp != null) {
+      _nextUp = nextUp;
+      if (previousId != _nextUp?.id) notifyListeners();
+      return;
+    }
     try {
       final data = await _client.itemsApi.getNextUp(
         seriesId: itemId,

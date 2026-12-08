@@ -4421,7 +4421,7 @@ class DetailPosterImage extends StatelessWidget {
             Positioned(
               top: 6,
               right: 6,
-              child: MediaWatchedBadge(size: 26),
+              child: MediaViewsBadge(itemId: item.id, size: 26),
             ),
           if ((item.playedPercentage ?? 0) > 0)
             Positioned(
@@ -4507,7 +4507,7 @@ class _EpisodeThumbnail extends StatelessWidget {
             Positioned(
               top: 6,
               right: 6,
-              child: MediaWatchedBadge(size: 24),
+              child: MediaViewsBadge(itemId: item.id, size: 24),
             ),
           if ((item.playedPercentage ?? 0) > 0)
             Positioned(

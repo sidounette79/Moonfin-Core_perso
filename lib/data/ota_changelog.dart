@@ -76,6 +76,12 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '08.12 18h00',
+    title: 'Deuxième lecture : badge « vu » vert (1 fois), bleu (+1) ou violet '
+        '(+2 et plus) sur les épisodes ; « Reprendre » suit le cycle de '
+        'Patoune TV au lieu du dernier épisode vu d\'Emby.',
+  ),
+  OtaChangelogEntry(
     date: '06.12 10h30',
     title: '« Continuer à regarder » vide corrigé : la liste reprend les '
         'entrées d\'Emby (dont les prochains épisodes de séries en cours) et '

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:server_core/server_core.dart';
@@ -26,8 +28,67 @@ class PlayHistoryService extends ChangeNotifier {
   bool _unavailable = false;
   MediaServerClient? _lastClient;
 
+  /// 08.12, Sid : « le +1 ne fonctionne pas » - Playback Reporting n'a pas la
+  /// première passe (Supernatural : 1 seule vision enregistrée par épisode
+  /// alors qu'elle les avait déjà tous vus). Patoune TV, lui, garde tout
+  /// l'historique (imports, cycles précédents) : on prend le plus grand des
+  /// deux.
+  static const _patouneBase = 'https://patounetv.sidounette.ch';
+  Map<String, int> _patouneCounts = const {};
+  DateTime? _patouneLoadedAt;
+  bool _patouneLoading = false;
+
+  Future<void> _refreshPatoune(MediaServerClient client, {bool force = false}) async {
+    final token = client.accessToken;
+    if (token == null || token.isEmpty || _patouneLoading) return;
+    final fresh = _patouneLoadedAt != null &&
+        DateTime.now().difference(_patouneLoadedAt!) < _refreshEvery;
+    if (fresh && !force) return;
+    _patouneLoading = true;
+    try {
+      final response = await _dio.get(
+        '$_patouneBase/api/widget/watch-stats',
+        options: Options(headers: {'X-Emby-Token': token}),
+      );
+      final raw = (response.data is Map ? response.data['counts'] : null) as Map?;
+      if (raw == null) return;
+      _patouneCounts = {
+        for (final e in raw.entries) e.key.toString(): (e.value as num).toInt(),
+      };
+      _patouneLoadedAt = DateTime.now();
+      notifyListeners();
+    } catch (_) {
+      // Patoune TV injoignable: on reste sur ce que sait Emby.
+    } finally {
+      _patouneLoading = false;
+    }
+  }
+
+  /// « Prochain épisode » selon Patoune TV (cycle courant, donc juste en
+  /// deuxième lecture). null si Patoune ne suit pas la série ou est injoignable.
+  Future<String?> patouneNextEpisodeId(MediaServerClient client, String seriesId) async {
+    final token = client.accessToken;
+    if (token == null || token.isEmpty) return null;
+    try {
+      final response = await _dio.get(
+        '$_patouneBase/api/widget/next-episode',
+        queryParameters: {'seriesEmbyItemId': seriesId},
+        options: Options(headers: {'X-Emby-Token': token}),
+      );
+      final id = response.data is Map ? response.data['embyItemId'] : null;
+      return id is String && id.isNotEmpty ? id : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Nombre de visions connu pour [itemId], 0 si inconnu.
-  int viewCount(String? itemId) => itemId == null ? 0 : (_views[itemId]?.length ?? 0);
+  int viewCount(String? itemId) {
+    if (itemId == null) return 0;
+    final emby = _views[itemId]?.length ?? 0;
+    final patoune = _patouneCounts[itemId] ?? 0;
+    return emby > patoune ? emby : patoune;
+  }
 
   /// Dates (locales, plus récente d'abord) des visions de [itemId].
   List<DateTime> viewDates(String? itemId) => itemId == null ? const [] : (_views[itemId] ?? const []);
@@ -40,6 +101,7 @@ class PlayHistoryService extends ChangeNotifier {
 
   Future<void> refresh(MediaServerClient client, {bool force = false}) async {
     _lastClient = client;
+    unawaited(_refreshPatoune(client, force: force));
     final userId = client.userId;
     final token = client.accessToken;
     if (userId == null || token == null || token.isEmpty) return;

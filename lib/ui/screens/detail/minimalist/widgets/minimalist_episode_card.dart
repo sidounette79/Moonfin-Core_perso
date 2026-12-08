@@ -93,10 +93,10 @@ class _MinimalistEpisodeCardState extends State<MinimalistEpisodeCard> {
                             child: _NumberBadge(number: number),
                           ),
                         if (widget.episode.isPlayed)
-                          const Positioned(
+                          Positioned(
                             right: 8,
                             top: 8,
-                            child: MediaWatchedBadge(size: 22),
+                            child: MediaViewsBadge(itemId: widget.episode.id, size: 22),
                           ),
                       ],
                     ),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moonfin_design/moonfin_design.dart';
 
+import '../../data/services/play_history_service.dart';
 import '../theme/app_theme_controller.dart';
 
 /// Common drop shadow applied to card-corner badges to guarantee contrast
@@ -74,7 +75,10 @@ class MediaRewatchBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     _watchTheme(context);
-    final bg = AppColorScheme.badgeWatched;
+    // 08.12, Sid : vert = vu 1 fois, bleu = 2 fois, violet = 3 fois et plus.
+    final bg = extraViews >= 2
+        ? const Color(0xFF8B5CF6)
+        : const Color(0xFF3B82F6);
     final fg = AppColorScheme.onBadge;
     return Container(
       height: size,
@@ -102,6 +106,26 @@ class MediaRewatchBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Badge « vu » d'un épisode ou film: vert 1 fois, bleu +1, violet +2 et plus.
+class MediaViewsBadge extends StatelessWidget {
+  final String? itemId;
+  final double size;
+
+  const MediaViewsBadge({super.key, required this.itemId, this.size = 22.0});
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: PlayHistoryService.instance,
+      builder: (context, _) {
+        final views = PlayHistoryService.instance.viewCount(itemId);
+        if (views >= 2) return MediaRewatchBadge(extraViews: views - 1, size: size);
+        return MediaWatchedBadge(size: size);
+      },
     );
   }
 }

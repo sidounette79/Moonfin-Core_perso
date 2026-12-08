@@ -871,10 +871,10 @@ class _EpisodeGridTile extends StatelessWidget {
                 // of unwatched episodes (MediaUnplayedBadge) on library
                 // posters, and for "Vu" everywhere else in the app.
                 if (watched)
-                  const Positioned(
+                  Positioned(
                     bottom: 4,
                     right: 4,
-                    child: MediaWatchedBadge(size: 18),
+                    child: MediaViewsBadge(itemId: episode.id, size: 18),
                   )
                 else if (isNextUp)
                   Positioned(
