@@ -65,7 +65,7 @@ class MediaWatchedBadge extends StatelessWidget {
   }
 }
 
-/// Pastille « vu plusieurs fois »: double coche et « +N » (N = visions - 1).
+/// Pastille « vu plusieurs fois »: rond comme le badge « vu », avec « +N » (N = visions - 1).
 class MediaRewatchBadge extends StatelessWidget {
   final int extraViews;
   final double size;
@@ -81,30 +81,23 @@ class MediaRewatchBadge extends StatelessWidget {
         : const Color(0xFF3B82F6);
     final fg = AppColorScheme.onBadge;
     return Container(
+      width: size,
       height: size,
-      padding: EdgeInsets.symmetric(horizontal: size * 0.3),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(size / 2),
+        shape: BoxShape.circle,
         border: Border.all(color: fg, width: 1.5),
         boxShadow: kMediaBadgeShadow,
       ),
       alignment: Alignment.center,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.done_all_rounded, color: fg, size: (size * 0.66).clamp(12.0, 22.0)),
-          const SizedBox(width: 2),
-          Text(
-            '+$extraViews',
-            style: TextStyle(
-              color: fg,
-              fontSize: (size * 0.5).clamp(10.0, 16.0),
-              fontWeight: FontWeight.w700,
-              height: 1.0,
-            ),
-          ),
-        ],
+      child: Text(
+        '+$extraViews',
+        style: TextStyle(
+          color: fg,
+          fontSize: (size * 0.46).clamp(9.0, 15.0),
+          fontWeight: FontWeight.w800,
+          height: 1.0,
+        ),
       ),
     );
   }

@@ -76,6 +76,11 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '08.12 19h40',
+    title: 'Badge « +N » : simple rond comme le badge « vu ». Côté Patoune, '
+        'seuls les vrais revisionnages comptent (cycles distincts).',
+  ),
+  OtaChangelogEntry(
     date: '08.12 19h00',
     title: 'Deuxième lecture : CARBA envoie maintenant l\'identifiant du '
         'compte à Patoune TV (Emby 4.11 refusait tous les jetons) — les '
