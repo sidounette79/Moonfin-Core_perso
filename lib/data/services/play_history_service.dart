@@ -48,7 +48,10 @@ class PlayHistoryService extends ChangeNotifier {
     try {
       final response = await _dio.get(
         '$_patouneBase/api/widget/watch-stats',
-        options: Options(headers: {'X-Emby-Token': token}),
+        options: Options(headers: {
+          'X-Emby-Token': token,
+          if (client.userId != null) 'X-Emby-UserId': client.userId!,
+        }),
       );
       final raw = (response.data is Map ? response.data['counts'] : null) as Map?;
       if (raw == null) return;
@@ -73,7 +76,10 @@ class PlayHistoryService extends ChangeNotifier {
       final response = await _dio.get(
         '$_patouneBase/api/widget/next-episode',
         queryParameters: {'seriesEmbyItemId': seriesId},
-        options: Options(headers: {'X-Emby-Token': token}),
+        options: Options(headers: {
+          'X-Emby-Token': token,
+          if (client.userId != null) 'X-Emby-UserId': client.userId!,
+        }),
       );
       final id = response.data is Map ? response.data['embyItemId'] : null;
       return id is String && id.isNotEmpty ? id : null;
