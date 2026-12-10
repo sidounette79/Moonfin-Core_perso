@@ -10,6 +10,7 @@ import '../../../data/services/epg_channel_matcher.dart';
 import '../../../data/services/iptv_channel_loader.dart';
 import '../../../data/services/iptv_player_service.dart';
 import '../../../preference/user_preferences.dart';
+import '../../../util/platform_detection.dart';
 import '../../../util/focus/dpad_keys.dart';
 import '../../widgets/local_search_field.dart';
 import 'epg/epg_genre.dart';
@@ -308,6 +309,14 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
         return favA.compareTo(favB);
       });
     return list;
+  }
+
+  void _onChannelTap(List<PlayableChannel> list, int index) {
+    if (_compact) {
+      _openFullscreen(list, index);
+    } else {
+      _openInPreview(list, index);
+    }
   }
 
   void _openInPreview(List<PlayableChannel> list, int index) {
@@ -637,6 +646,14 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
   );
 
   bool _sidebarExpanded = true;
+
+  // 10.12, Sid: sur la box de la voiture (719x431 dp) la barre, la recherche,
+  // l'aperçu de 200 dp et la règle horaire prenaient ~344 dp : il restait une
+  // chaîne visible, « tout écrasé, on ne peut pas descendre ». Sous 480 dp de
+  // haut (hors TV, dont l'écran 1080p fait 540 dp) : pas d'aperçu, un seul
+  // tap ouvre le plein écran, barre latérale repliée au départ.
+  bool _compact = false;
+  bool _compactApplied = false;
 
   Widget _buildSidebar() {
     _sidebarBuildCounter = 0;
@@ -1066,8 +1083,8 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
               // plein écran. GestureDetector gère seul le petit délai de
               // distinction simple/double tap dès que les deux callbacks
               // sont fournis, pas besoin de le coder à la main.
-              onTap: () => _openInPreview(list, index),
-              onDoubleTap: () => _openFullscreen(list, index),
+              onTap: () => _onChannelTap(list, index),
+              onDoubleTap: _compact ? null : () => _openFullscreen(list, index),
               onLongPress: () => _toggleFavorite(channel),
               child: EpgChannelCell(
                 logoUrl: channel.iconUrl,
@@ -1125,9 +1142,10 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
                                     top: 0,
                                     bottom: 0,
                                     child: GestureDetector(
-                                      onTap: () => _openInPreview(list, index),
-                                      onDoubleTap: () =>
-                                          _openFullscreen(list, index),
+                                      onTap: () => _onChannelTap(list, index),
+                                      onDoubleTap: _compact
+                                          ? null
+                                          : () => _openFullscreen(list, index),
                                       child: EpgProgramCell(
                                         title: p.title,
                                         genre: const EpgGenre(
@@ -1209,6 +1227,12 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
   @override
   Widget build(BuildContext context) {
     final channels = _channels;
+    _compact =
+        !PlatformDetection.isTV && MediaQuery.sizeOf(context).height < 480;
+    if (_compact && !_compactApplied) {
+      _compactApplied = true;
+      _sidebarExpanded = false;
+    }
 
     // 01.10, Sid: "si je suis dans la grille et que je fais retour, je
     // reviens sur l'écran d'accueil de Moon" - the physical BACK button on
@@ -1230,14 +1254,18 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
       child: Scaffold(
       backgroundColor: const Color(0xFF1A1A2E), // clubTivi's own scaffold bg
       appBar: AppBar(
+        toolbarHeight: _compact ? 44 : null,
         title: const Text('TV en direct'),
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _load),
         ],
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(56),
+          preferredSize: Size.fromHeight(_compact ? 48 : 56),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: _compact ? 4 : 8,
+            ),
             child: LocalSearchField(
               controller: _searchController,
               focusNode: _searchFocusNode,
@@ -1264,7 +1292,7 @@ class _XtreamChannelsScreenState extends State<XtreamChannelsScreen> {
           ? const Center(child: CircularProgressIndicator())
           : Column(
               children: [
-                _buildPreviewRow(),
+                if (!_compact) _buildPreviewRow(),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,

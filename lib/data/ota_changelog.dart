@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '10.12 12h00',
+    title: 'TV en direct sur écran bas (box voiture) : plus d\'aperçu qui '
+        'écrase la grille, un seul tap ouvre la chaîne en plein écran, '
+        'barre latérale repliée au départ.',
+  ),
+  OtaChangelogEntry(
     date: '10.12 10h30',
+    patchNumber: 14,
     title: 'Fichier abîmé en lecture directe (erreur « file source error ») : '
         'CARBA TV bascule seul en transcodage serveur à la même position, '
         'au lieu de s\'arrêter à 0.',
