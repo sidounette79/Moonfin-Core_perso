@@ -1635,6 +1635,12 @@ class PlaybackManager implements AudioOwnable {
     return added;
   }
 
+  static const _directPlaySourceErrorCodes = <String>{
+    'ERROR_CODE_IO_BAD_HTTP_STATUS',
+    'ERROR_CODE_IO_READ_POSITION_OUT_OF_RANGE',
+    'ERROR_CODE_IO_UNSPECIFIED',
+  };
+
   void _onBackendErrorEvent(Map<String, dynamic> event) {
     unawaited(_handleBackendErrorEvent(event));
   }
@@ -1747,6 +1753,36 @@ class PlaybackManager implements AudioOwnable {
       // the _teardownForReResolve guard above.
       if (_currentItemIsLive && !_isOfflinePlayback) {
         await _recoverStalledStream(trigger: 'source-error');
+        return;
+      }
+
+      // A direct-played file whose bytes the player can't read (a damaged
+      // tail that answers a Range request with 416, a bad status, a read out
+      // of range) plays fine once the server rewrites it. The playMethod
+      // check makes this a one-shot: the retry is a transcode, which never
+      // comes back here.
+      if (resolution != null &&
+          resolution.playMethod != StreamPlayMethod.transcode &&
+          !resolution.isLocalMedia &&
+          !_isOfflinePlayback &&
+          !_currentItemIsLive &&
+          !_unsupportedAudioRecoveryInFlight &&
+          _directPlaySourceErrorCodes.contains(
+            event['errorCodeName']?.toString(),
+          )) {
+        _unsupportedAudioRecoveryInFlight = true;
+        ++_playbackSessionToken;
+        try {
+          await _reResolveAtCurrentPosition(
+            forceTranscode: true,
+            isErrorRecovery: true,
+            reason: 'direct-play-source-error',
+          );
+        } catch (_) {
+          emitFailedBringupState('Playback failed.');
+        } finally {
+          _unsupportedAudioRecoveryInFlight = false;
+        }
         return;
       }
 

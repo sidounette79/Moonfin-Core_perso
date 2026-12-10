@@ -76,6 +76,12 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '10.12 10h30',
+    title: 'Fichier abîmé en lecture directe (erreur « file source error ») : '
+        'CARBA TV bascule seul en transcodage serveur à la même position, '
+        'au lieu de s\'arrêter à 0.',
+  ),
+  OtaChangelogEntry(
     date: '08.12 19h40',
     title: 'Badge « +N » : simple rond comme le badge « vu ». Côté Patoune, '
         'seuls les vrais revisionnages comptent (cycles distincts).',
