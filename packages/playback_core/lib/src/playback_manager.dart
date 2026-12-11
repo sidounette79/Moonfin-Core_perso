@@ -211,6 +211,7 @@ class PlaybackManager implements AudioOwnable {
   Map<String, Map<String, dynamic>> _offlineMetadataByUrl = {};
   Future<bool>? _stopInFlight;
   int _playbackSessionToken = 0;
+  static const _uncappedBitrateBps = 200000000;
   Future<void>? _externalSubsLoaded;
   Duration _deferredStartPosition = Duration.zero;
   bool _deferPlaybackToExternalPlayer = false;
@@ -2281,6 +2282,14 @@ class PlaybackManager implements AudioOwnable {
           profile['MaxStreamingBitrate'] = measured;
         }
       }
+    }
+
+    // Emby reads an absent ceiling as 1 Mb/s, which turns every film heavier
+    // than that into a full transcode, so an unmeasured request still has to
+    // state a ceiling no real file reaches.
+    if (maxBitrate == null) {
+      maxBitrate = _uncappedBitrateBps;
+      profile['MaxStreamingBitrate'] = _uncappedBitrateBps;
     }
 
     final resolution = await _resolver!.resolve(

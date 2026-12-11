@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '11.12 06h00',
+    title: 'Films lourds (ex. Le Silence des agneaux) : Emby lisait l\'absence '
+        'de plafond comme 1 Mb/s et transcodait tout ; CARBA TV annonce '
+        'maintenant un plafond large, la vidéo reste en direct.',
+  ),
+  OtaChangelogEntry(
     date: '10.12 12h00',
+    patchNumber: 15,
     title: 'TV en direct sur écran bas (box voiture) : plus d\'aperçu qui '
         'écrase la grille, un seul tap ouvre la chaîne en plein écran, '
         'barre latérale repliée au départ.',
