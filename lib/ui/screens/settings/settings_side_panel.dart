@@ -305,6 +305,7 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel> {
     final kidsMode = ref.watch(kidsModeProvider);
     final showAdmin =
         !kidsMode && !PlatformDetection.isTV && ref.watch(isAdminProvider);
+    final showWatched = !kidsMode && ref.watch(isAdminProvider);
     final enablePanelAutofocus = !PlatformDetection.useMobileUi;
 
     // Kids Mode leaves one entry standing. Hiding settings outright would
@@ -331,11 +332,24 @@ class _SettingsSidePanelState extends ConsumerState<SettingsSidePanel> {
                   context.navigateTopLevel(Destinations.admin);
                 },
               ),
+            if (showWatched)
+              _PanelEntry(
+                icon: Icons.visibility,
+                title: 'Qui a vu quoi',
+                subtitle: 'Films et séries vus, par bibliothèque et par personne',
+                focusNode: (!showAdmin && enablePanelAutofocus)
+                    ? _firstFocusNode
+                    : null,
+                onTap: () {
+                  _closeSettingsPanel();
+                  context.navigateTopLevel(Destinations.adminWatched);
+                },
+              ),
             _PanelEntry(
               icon: Icons.lock,
               title: l10n.settingsAccountSecurity,
               subtitle: l10n.settingsAccountSecuritySubtitle,
-              focusNode: (!showAdmin && enablePanelAutofocus)
+              focusNode: (!showWatched && enablePanelAutofocus)
                   ? _firstFocusNode
                   : null,
               onTap: () =>

@@ -230,6 +230,19 @@ class _AdminDashboardScreenState extends ConsumerState<AdminDashboardScreen> {
               worstStorageFill: _worstStorageFill(_storageInfo),
             ),
             const SizedBox(height: 16),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                leading: const Icon(Icons.visibility),
+                title: const Text('Qui a vu quoi'),
+                subtitle: const Text(
+                  'Films et séries vus, par bibliothèque et par personne',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push(Destinations.adminWatched),
+              ),
+            ),
+            const SizedBox(height: 16),
             const RunningTasksCard(),
             ServerInfoCard(systemInfo: _systemInfo!),
             const SizedBox(height: 16),

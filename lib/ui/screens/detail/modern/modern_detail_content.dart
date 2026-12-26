@@ -29,6 +29,7 @@ import '../../../../util/direct_play_reasons_formatter.dart';
 import '../../../../util/episode_playability.dart';
 import '../../../../util/item_watch_state.dart';
 import '../../../../util/overview_text.dart';
+import '../../../widgets/library_line.dart';
 import '../../../widgets/watch_dates_line.dart';
 import '../../../../util/playback_time_label.dart';
 import '../../../../util/platform_detection.dart';
@@ -4040,6 +4041,7 @@ class _ModernDetailContentState extends State<ModernDetailContent> {
         ),
       ),
     ),
+        LibraryLine(item: _vm.item),
         WatchDatesLine(item: _vm.item),
       ],
     );

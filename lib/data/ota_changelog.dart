@@ -76,6 +76,13 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '26.12 10h19',
+    title: 'Nouvel écran « Qui a vu quoi » (Réglages, compte admin) : films et '
+        'épisodes vus, par bibliothèque et par personne, avec les nouveaux '
+        'depuis ton dernier contrôle. Les fiches indiquent aussi la '
+        'bibliothèque du fichier.',
+  ),
+  OtaChangelogEntry(
     date: '11.12 06h00',
     title: 'Films lourds (ex. Le Silence des agneaux) : Emby lisait l\'absence '
         'de plafond comme 1 Mb/s et transcodait tout ; CARBA TV annonce '

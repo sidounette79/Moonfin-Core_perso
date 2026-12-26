@@ -71,6 +71,7 @@ import '../screens/setup/setup_wizard_screen.dart';
 import '../screens/admin/admin_shell_screen.dart';
 import '../screens/admin/admin_content_analytics_screen.dart';
 import '../screens/admin/admin_dashboard_screen.dart';
+import '../screens/admin/admin_watched_screen.dart';
 import '../screens/admin/users/admin_users_screen.dart';
 import '../screens/admin/users/admin_user_add_screen.dart';
 import '../screens/admin/users/admin_user_edit_screen.dart';
@@ -663,6 +664,12 @@ final appRouter = GoRouter(
         final itemId = state.pathParameters['itemId']!;
         return StillWatchingScreen(itemId: itemId);
       },
+    ),
+
+    // Hors du cadre Admin, qui n'est pas prévu pour la TV.
+    GoRoute(
+      path: Destinations.adminWatched,
+      builder: (context, state) => const AdminWatchedScreen(),
     ),
 
     // Admin

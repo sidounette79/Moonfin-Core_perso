@@ -145,6 +145,7 @@ class Destinations {
   static const adminLogsFile = '/admin/logs/:fileName';
   static const adminLiveTv = '/admin/live-tv';
   static const adminAnalytics = '/admin/analytics';
+  static const adminWatched = '/admin/watched';
   static const adminMetadataEdit = '/admin/metadata/:itemId';
 
   // Settings
