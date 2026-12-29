@@ -460,10 +460,10 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                         LibrarySortBy.random,
                       ],
                       labelOf: (v) => v == LibrarySortBy.premiereDate
-                          ? 'Release Date'
+                          ? 'Date de sortie'
                           : v.displayName,
                       dialogLabelOf: (v) => v == LibrarySortBy.premiereDate
-                          ? 'Release Date'
+                          ? 'Date de sortie'
                           : v.displayName,
                       onChanged: _onAudioSortChanged,
                     ),
@@ -637,21 +637,21 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                 ],
               ),
 
-              _SectionHeader('REWATCH'),
+              _SectionHeader('À REVOIR'),
               adaptiveListSection(
                 children: [
                   SwitchPreferenceTile(
                     preference: UserPreferences.displayRewatchRow,
-                    title: 'Display Rewatch Row',
-                    subtitle: 'Show Rewatch row in Home Sections',
+                    title: 'Afficher la rangée « À revoir »',
+                    subtitle: 'Montre la rangée « À revoir » sur l’accueil',
                     icon: Icons.replay,
                     onChanged: _onRewatchRowToggleChanged,
                   ),
                   if (showRewatchRow) ...[
                     EnumPreferenceTile<RewatchSortBy>(
                       preference: UserPreferences.rewatchSortBy,
-                      title: 'Sort By',
-                      description: 'Choose sorting method for completed items',
+                      title: 'Trier par',
+                      description: 'Ordre des titres déjà terminés',
                       icon: Icons.sort,
                       values: RewatchSortBy.values,
                       labelOf: (v) => v.displayName,
@@ -659,22 +659,22 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                     ),
                     SwitchPreferenceTile(
                       preference: UserPreferences.rewatchIncludeMovies,
-                      title: 'Include Movies',
-                      subtitle: 'Show watched movies in the rewatch row',
+                      title: 'Inclure les films',
+                      subtitle: 'Montre les films déjà vus dans la rangée',
                       icon: Icons.movie,
                       onChanged: _onRewatchConfigChanged,
                     ),
                     SwitchPreferenceTile(
                       preference: UserPreferences.rewatchIncludeShows,
-                      title: 'Include Shows',
-                      subtitle: 'Show watched TV shows in the rewatch row',
+                      title: 'Inclure les séries',
+                      subtitle: 'Montre les séries déjà vues dans la rangée',
                       icon: Icons.tv,
                       onChanged: _onRewatchConfigChanged,
                     ),
                     SwitchPreferenceTile(
                       preference: UserPreferences.rewatchIncludeCollections,
-                      title: 'Include Collections',
-                      subtitle: 'Show watched collections in the rewatch row',
+                      title: 'Inclure les collections',
+                      subtitle: 'Montre les collections déjà vues dans la rangée',
                       icon: Icons.collections,
                       onChanged: _onRewatchConfigChanged,
                     ),

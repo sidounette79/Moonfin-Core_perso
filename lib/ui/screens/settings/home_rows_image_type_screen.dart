@@ -128,7 +128,7 @@ class _HomeRowsImageTypeScreenState extends State<HomeRowsImageTypeScreen> {
         HomeSectionType.sinceYouWatched3 => 'Since You Watched Row 3',
         HomeSectionType.sinceYouWatched4 => 'Since You Watched Row 4',
         HomeSectionType.sinceYouWatched5 => 'Since You Watched Row 5',
-        HomeSectionType.rewatch => 'Rewatch',
+        HomeSectionType.rewatch => 'À revoir',
         HomeSectionType.none => l10n.none,
       };
 

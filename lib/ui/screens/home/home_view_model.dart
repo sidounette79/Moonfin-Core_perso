@@ -2078,7 +2078,7 @@ class HomeViewModel extends ChangeNotifier {
       case HomeSectionType.rewatch:
         return HomeRow(
           id: 'rewatch',
-          title: 'Rewatch',
+          title: 'À revoir',
           rowType: HomeRowType.latestMedia,
           isLoading: true,
         );

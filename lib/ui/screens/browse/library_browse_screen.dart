@@ -2842,11 +2842,11 @@ class _FilterSortDialogState extends State<_FilterSortDialog> {
     String sortLabel(LibrarySortBy option) {
       if (option == LibrarySortBy.runtime &&
           (vm.isMusicBrowse || vm.isSongsBrowse)) {
-        return 'Length';
+        return 'Durée';
       }
       if (option == LibrarySortBy.premiereDate &&
           (vm.isMusicBrowse || vm.isSongsBrowse)) {
-        return 'Release Date';
+        return 'Date de sortie';
       }
       return option.displayName;
     }

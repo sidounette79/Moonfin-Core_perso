@@ -953,9 +953,9 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     ),
     rowToggles.leaf(
       'pref_display_rewatch_row',
-      'Display Rewatch Row',
-      subtitle: 'Show Rewatch row in Home Sections',
-      keywords: ['watch again'],
+      'Afficher la rangée « À revoir »',
+      subtitle: 'Montre la rangée « À revoir » sur l’accueil',
+      keywords: ['rewatch', 'watch again'],
     ),
     rowToggles.leaf(
       'pref_display_since_you_watched_rows',

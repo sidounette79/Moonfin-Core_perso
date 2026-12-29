@@ -3543,7 +3543,7 @@ class RowDataSource {
 
     return HomeRow(
       id: 'rewatch',
-      title: 'Rewatch',
+      title: 'À revoir',
       rowType: HomeRowType.latestMedia,
       items: resolvedItems,
     );

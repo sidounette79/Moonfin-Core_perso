@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '29.12 20h27',
+    title: 'Modes de tri en français partout (bibliothèques, favoris, '
+        'chaînes, rangées d\'accueil), et rangée « Rewatch » renommée '
+        '« À revoir ».',
+  ),
+  OtaChangelogEntry(
     date: '26.12 10h19',
+    patchNumber: 17,
     title: 'Nouvel écran « Qui a vu quoi » (Réglages, compte admin) : films et '
         'épisodes vus, par bibliothèque et par personne, avec les nouveaux '
         'depuis ton dernier contrôle. Les fiches indiquent aussi la '

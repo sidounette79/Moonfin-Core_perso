@@ -499,29 +499,29 @@ enum HomeSectionType {
 /// order between pages, which a bare key leaves to whatever the database
 /// returns.
 enum LibrarySortBy {
-  playlistOrder('SortName', 'Playlist Order', usesDedicatedEndpoint: true),
-  name('SortName', 'Name'),
-  dateAdded('DateCreated,SortName', 'Date Added'),
-  dateEpisodeAdded('DateLastContentAdded,SortName', 'Date Episode Added'),
-  premiereDate('PremiereDate,SortName', 'Premiere Date'),
-  rating('OfficialRating,SortName', 'Rating'),
-  runtime('Runtime,SortName', 'Runtime'),
-  random('Random', 'Random'),
-  criticRating('CriticRating,SortName', 'Critic Rating'),
-  communityRating('CommunityRating,SortName', 'Community Rating'),
+  playlistOrder('SortName', 'Ordre de la liste', usesDedicatedEndpoint: true),
+  name('SortName', 'Nom'),
+  dateAdded('DateCreated,SortName', 'Date d’ajout'),
+  dateEpisodeAdded('DateLastContentAdded,SortName', 'Date d’ajout d’épisode'),
+  premiereDate('PremiereDate,SortName', 'Date de sortie'),
+  rating('OfficialRating,SortName', 'Classification d’âge'),
+  runtime('Runtime,SortName', 'Durée'),
+  random('Random', 'Aléatoire'),
+  criticRating('CriticRating,SortName', 'Note des critiques'),
+  communityRating('CommunityRating,SortName', 'Note du public'),
 
   /// Served by the Moonfin plugin rather than the Items API, since neither
   /// server sorts on the user's own rating. The api value is the fallback for
   /// consumers without the dedicated path.
-  myRating('SortName', 'My Rating', usesDedicatedEndpoint: true),
-  datePlayed('DatePlayed,SortName', 'Last Played'),
-  playCount('PlayCount,SortName', 'Play Count'),
-  albumArtist('AlbumArtist,Album,SortName', 'Album Artist'),
+  myRating('SortName', 'Ma note', usesDedicatedEndpoint: true),
+  datePlayed('DatePlayed,SortName', 'Dernière lecture'),
+  playCount('PlayCount,SortName', 'Nombre de lectures'),
+  albumArtist('AlbumArtist,Album,SortName', 'Artiste de l’album'),
   album('Album,SortName', 'Album'),
-  artist('Artist,Album,SortName', 'Artist'),
-  trackNumber('IndexNumber,SortName', 'Number'),
+  artist('Artist,Album,SortName', 'Artiste'),
+  trackNumber('IndexNumber,SortName', 'Numéro'),
   genre('Genre,SortName', 'Genre'),
-  foldersFirst('IsFolder,SortName', 'Folders First');
+  foldersFirst('IsFolder,SortName', 'Dossiers en premier');
 
   const LibrarySortBy(
     this.apiValue,
@@ -614,18 +614,18 @@ enum LibraryGroupBy {
 }
 
 enum ChannelSortBy {
-  number('Channel Number'),
-  name('Name'),
-  favoritesFirst('Favorites First');
+  number('Numéro de chaîne'),
+  name('Nom'),
+  favoritesFirst('Favoris en premier');
 
   const ChannelSortBy(this.displayName);
   final String displayName;
 }
 
 enum GenresRowItemFilter {
-  movies(['Movie'], 'Movies'),
-  series(['Series'], 'Series'),
-  both(['Movie', 'Series'], 'Both');
+  movies(['Movie'], 'Films'),
+  series(['Series'], 'Séries'),
+  both(['Movie', 'Series'], 'Les deux');
 
   const GenresRowItemFilter(this.includeItemTypes, this.displayName);
   final List<String> includeItemTypes;
@@ -924,9 +924,9 @@ enum SinceYouWatchedSourceType {
 
   String get displayName {
     switch (this) {
-      case movies: return 'Movies';
-      case shows: return 'Shows';
-      case both: return 'Both';
+      case movies: return 'Films';
+      case shows: return 'Séries';
+      case both: return 'Les deux';
     }
   }
 }
@@ -938,9 +938,9 @@ enum SinceYouWatchedSourceItem {
 
   String get displayName {
     switch (this) {
-      case recentlyWatched: return 'Recently Watched';
-      case favorites: return 'Favorites';
-      case random: return 'Random';
+      case recentlyWatched: return 'Vus récemment';
+      case favorites: return 'Favoris';
+      case random: return 'Aléatoire';
     }
   }
 }
@@ -962,7 +962,7 @@ enum RewatchSortBy {
   recentlyWatched,
   random;
 
-  String get displayName => this == recentlyWatched ? 'Recently Watched' : 'Random';
+  String get displayName => this == recentlyWatched ? 'Vus récemment' : 'Aléatoire';
 }
 
 /// Which record dates a show in the recently released row of a TV library. A
