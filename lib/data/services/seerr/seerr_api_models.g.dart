@@ -576,6 +576,7 @@ SeerrMediaInfo _$SeerrMediaInfoFromJson(Map<String, dynamic> json) =>
       jellyfinMediaId: json['jellyfinMediaId'] as String?,
       jellyfinMediaId4k: json['jellyfinMediaId4k'] as String?,
       watched: json['watched'] as bool?,
+      dropped: json['dropped'] as bool?,
     );
 
 Map<String, dynamic> _$SeerrMediaInfoToJson(SeerrMediaInfo instance) =>
@@ -592,6 +593,7 @@ Map<String, dynamic> _$SeerrMediaInfoToJson(SeerrMediaInfo instance) =>
       'jellyfinMediaId': instance.jellyfinMediaId,
       'jellyfinMediaId4k': instance.jellyfinMediaId4k,
       'watched': instance.watched,
+      'dropped': instance.dropped,
     };
 
 SeerrPersonDetails _$SeerrPersonDetailsFromJson(Map<String, dynamic> json) =>

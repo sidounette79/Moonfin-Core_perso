@@ -224,6 +224,8 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
 
     final showToggle = _hasQualityToggle(widget.vm, widget.qualityToggle);
     final children = <Widget>[];
+    final seen = widget.vm.state.hd;
+    if (seen.watched) children.add(_buildSeenBanner(dropped: seen.dropped));
     if (widget.isTv && widget.isContinuing && _quality.isFullyAvailable) {
       final green = seerrStatusColor(SeerrMediaStatus.available);
       children.add(
@@ -280,28 +282,39 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
       children.add(quotaRow);
     }
     children.add(const SizedBox(height: 20));
-    children.add(
-      Row(
-        children: [
-          Expanded(
-            child: SeerrDialogButton(
-              label: l10n.cancel,
-              onPressed: _submitting ? null : () => Navigator.of(context).pop(),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: SeerrDialogButton(
-              label: l10n.submitRequest,
-              primary: true,
-              primaryColor: const Color(0xFF6366F1),
-              busy: _submitting,
-              onPressed: _quotaBlocked || _submitting ? null : () => unawaited(_submit()),
-            ),
-          ),
-        ],
-      ),
+    final cancelButton = SeerrDialogButton(
+      label: l10n.cancel,
+      onPressed: _submitting ? null : () => Navigator.of(context).pop(),
     );
+    // Une serie qui continue a le droit d'avoir une nouvelle saison.
+    final warnSeen = seen.watched && !(widget.isTv && widget.isContinuing);
+    final submitButton = SeerrDialogButton(
+      label: warnSeen ? 'Télécharger quand même' : l10n.submitRequest,
+      primary: true,
+      primaryColor: const Color(0xFF6366F1),
+      busy: _submitting,
+      onPressed: _quotaBlocked || _submitting
+          ? null
+          : () => unawaited(_submit()),
+    );
+    if (warnSeen) {
+      // Libelle trop long pour une demi-largeur de telephone.
+      children.addAll([
+        cancelButton,
+        const SizedBox(height: 12),
+        submitButton,
+      ]);
+    } else {
+      children.add(
+        Row(
+          children: [
+            Expanded(child: cancelButton),
+            const SizedBox(width: 12),
+            Expanded(child: submitButton),
+          ],
+        ),
+      );
+    }
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
@@ -309,6 +322,44 @@ class _SeerrRequestDialogState extends State<SeerrRequestDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: children,
+      ),
+    );
+  }
+
+  /// 02.01, Sid : meme avertissement que sur la fiche Patoune TV, avant de
+  /// redemander un titre deja vu.
+  Widget _buildSeenBanner({required bool dropped}) {
+    final color = dropped ? const Color(0xFFB45309) : const Color(0xFFDC2626);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.25),
+        borderRadius: AppRadius.circular(8),
+        border: Border.all(color: color),
+      ),
+      child: Column(
+        children: [
+          Text(
+            dropped ? '💩 DE LA MERDE !' : '👁️ DÉJÀ VU',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            dropped
+                ? 'Tu l\'as déjà vu et tu n\'as pas aimé.'
+                : widget.isTv
+                ? 'Tu as déjà terminé cette série.'
+                : 'Tu as déjà vu ce film.',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.white70, fontSize: 13),
+          ),
+        ],
       ),
     );
   }

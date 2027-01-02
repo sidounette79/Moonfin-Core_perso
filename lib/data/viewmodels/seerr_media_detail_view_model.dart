@@ -40,8 +40,11 @@ class SeerrQualityStatus {
   final List<SeerrSeasonAvailability> seasonAvailability;
 
   /// 18.11 : vient de Patoune TV, pas de Jellyseerr. Sid : « voir aussi un
-  /// deja vu, quand on a deja vu ». Films seulement.
+  /// deja vu, quand on a deja vu ».
   final bool watched;
+
+  /// 02.01 : vu, et Sid l'a classe « c'est de la merde » dans Patoune TV.
+  final bool dropped;
 
   const SeerrQualityStatus({
     required this.is4k,
@@ -53,6 +56,7 @@ class SeerrQualityStatus {
     required this.currentUserId,
     this.seasonAvailability = const [],
     this.watched = false,
+    this.dropped = false,
   });
 
   factory SeerrQualityStatus.of({
@@ -85,6 +89,7 @@ class SeerrQualityStatus {
       // Pas de « deja vu » sur la piste 4K: l'information de Patoune TV ne
       // distingue pas les qualites, elle dit juste qu'on a vu le film.
       watched: !is4k && (mediaInfo?.watched ?? false),
+      dropped: !is4k && (mediaInfo?.dropped ?? false),
     );
   }
 

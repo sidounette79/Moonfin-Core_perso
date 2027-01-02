@@ -669,6 +669,9 @@ class SeerrMediaInfo {
   /// on bosse avec patoune TV ». Renseigne pour les FILMS seulement.
   final bool? watched;
 
+  /// 02.01 : champ propre a Patoune TV aussi — vu, et « c'est de la merde ».
+  final bool? dropped;
+
   const SeerrMediaInfo({
     this.id,
     this.tmdbId,
@@ -682,6 +685,7 @@ class SeerrMediaInfo {
     this.jellyfinMediaId,
     this.jellyfinMediaId4k,
     this.watched,
+    this.dropped,
   });
 
   factory SeerrMediaInfo.fromJson(Map<String, dynamic> json) =>

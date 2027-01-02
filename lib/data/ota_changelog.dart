@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '02.01 13h29',
+    title: 'Avertissement avant de demander un titre déjà vu : bannière '
+        '« DÉJÀ VU » ou « DE LA MERDE ! » et bouton « Télécharger quand '
+        'même », comme dans Patoune TV.',
+  ),
+  OtaChangelogEntry(
     date: '02.01 09h44',
+    patchNumber: 19,
     title: 'Les vieux films en AVI/XviD (comme The Last Descent) ne se figent '
         'plus : Emby les convertit pendant la lecture. Rangées « Since You '
         'Watched » renommées « Parce que tu as regardé ».',

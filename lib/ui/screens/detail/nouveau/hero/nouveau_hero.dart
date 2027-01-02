@@ -1077,11 +1077,16 @@ class NouveauHeroState extends State<NouveauHero> {
       // titre, « Vu » dit qu'on l'a regarde - les deux peuvent coexister, et
       // c'est justement le cas qu'elle decrit (« celui la, on l'a vu »).
       // L'information vient de Patoune TV, films seulement.
-      if (state.hd.watched) _nouveauWatchedPill(l10n, scale),
+      if (state.hd.watched)
+        _nouveauWatchedPill(l10n, scale, dropped: state.hd.dropped),
     ];
   }
 
-  Widget _nouveauWatchedPill(AppLocalizations l10n, double scale) {
+  Widget _nouveauWatchedPill(
+    AppLocalizations l10n,
+    double scale, {
+    bool dropped = false,
+  }) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10 * scale, vertical: 4 * scale),
       decoration: BoxDecoration(
@@ -1092,10 +1097,16 @@ class NouveauHeroState extends State<NouveauHero> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.visibility_outlined, size: 13 * scale, color: Colors.white70),
-          SizedBox(width: 5 * scale),
+          if (!dropped) ...[
+            Icon(
+              Icons.visibility_outlined,
+              size: 13 * scale,
+              color: Colors.white70,
+            ),
+            SizedBox(width: 5 * scale),
+          ],
           Text(
-            l10n.watched,
+            dropped ? '💩 De la merde' : l10n.watched,
             style: TextStyle(
               color: Colors.white70,
               fontSize: 11 * scale,
