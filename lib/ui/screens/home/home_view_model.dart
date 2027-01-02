@@ -2071,7 +2071,7 @@ class HomeViewModel extends ChangeNotifier {
         final index = section.sinceYouWatchedRow;
         return HomeRow(
           id: 'sinceYouWatched$index',
-          title: 'Since you watched',
+          title: 'Parce que tu as regardé',
           rowType: HomeRowType.latestMedia,
           isLoading: true,
         );

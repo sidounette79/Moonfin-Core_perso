@@ -1742,6 +1742,13 @@ enum Media3DoviCompatMode { native, convert, strip, off }
 /// Containers media3 can actually demux. The shared default list carries
 /// asf, wmv, ogm, and ogv for the mpv backends, none of which media3 reads
 /// (its Ogg support is audio only), so those route to a server remux here.
-/// AVI and FLV extractors exist in media3 and join in their place.
+/// An FLV extractor exists in media3 and joins in their place.
+///
+/// 02.01, Sid (« pourquoi est-ce que le film The Last Descent joue sur Emby
+/// mais pas sur CARBA TV ? ») : media3 a bien un extracteur AVI, mais un
+/// vieux XviD « packed bitstream » (deux images dans un même paquet, le cas
+/// courant en AVI) se fige après quelques secondes sans lever la moindre
+/// erreur, donc sans jamais basculer vers le serveur. AVI et XviD sont
+/// retirés d'ici : Emby convertit la vidéo en H264 (vérifié sur ce film).
 const String media3DirectPlayVideoContainers =
-    'avi,dash,flv,hls,m4v,mkv,mov,mp4,ts,vob,webm,xvid';
+    'dash,flv,hls,m4v,mkv,mov,mp4,ts,vob,webm';

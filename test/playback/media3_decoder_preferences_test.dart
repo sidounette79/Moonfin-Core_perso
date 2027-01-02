@@ -289,7 +289,8 @@ void main() {
       expect(containers, isNot(contains('wmv')));
       expect(containers, isNot(contains('ogm')));
       expect(containers, isNot(contains('ogv')));
-      expect(containers, contains('avi'));
+      expect(containers, isNot(contains('avi')));
+      expect(containers, isNot(contains('xvid')));
       expect(containers, contains('flv'));
       expect(containers, contains('mkv'));
       expect(containers, contains('mp4'));

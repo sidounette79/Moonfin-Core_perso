@@ -959,9 +959,9 @@ List<_SettingsSearchEntry> _buildSettingsSearchIndex({
     ),
     rowToggles.leaf(
       'pref_display_since_you_watched_rows',
-      'Display Since You Watched Rows',
-      subtitle: 'Show and customize Since You Watched rows in Home Sections.',
-      keywords: ['recommendations'],
+      'Afficher les rangées « Parce que tu as regardé »',
+      subtitle: 'Montre ces rangées de suggestions sur l’accueil',
+      keywords: ['recommendations', 'since you watched', 'suggestions'],
     ),
     rowImages.screen(keywords: ['poster', 'thumbnail', 'banner']),
     if (seerrAvailable) ...[

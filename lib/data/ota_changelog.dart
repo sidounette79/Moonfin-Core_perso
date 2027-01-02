@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '02.01 09h44',
+    title: 'Les vieux films en AVI/XviD (comme The Last Descent) ne se figent '
+        'plus : Emby les convertit pendant la lecture. Rangées « Since You '
+        'Watched » renommées « Parce que tu as regardé ».',
+  ),
+  OtaChangelogEntry(
     date: '29.12 20h27',
+    patchNumber: 18,
     title: 'Modes de tri en français partout (bibliothèques, favoris, '
         'chaînes, rangées d\'accueil), et rangée « Rewatch » renommée '
         '« À revoir ».',

@@ -682,13 +682,13 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                 ],
               ),
 
-              _SectionHeader('SINCE YOU WATCHED'),
+              _SectionHeader('PARCE QUE TU AS REGARDÉ'),
               adaptiveListSection(
                 children: [
                   SwitchPreferenceTile(
                     preference: UserPreferences.displaySinceYouWatchedRows,
-                    title: 'Display Since You Watched Rows',
-                    subtitle: 'Show and customize Since You Watched rows in Home Sections.',
+                    title: 'Afficher les rangées « Parce que tu as regardé »',
+                    subtitle: 'Montre ces rangées de suggestions sur l’accueil',
                     icon: Icons.recommend,
                     onChanged: _onSinceYouWatchedRowsToggleChanged,
                   ),
@@ -722,8 +722,8 @@ class _HomeRowTogglesScreenState extends State<HomeRowTogglesScreen> {
                     ),
                     EnumPreferenceTile<SinceYouWatchedNumRows>(
                       preference: UserPreferences.sinceYouWatchedNumRows,
-                      title: 'Number of Rows to Add',
-                      description: 'Choose how many Since You Watched rows to display (1-5)',
+                      title: 'Nombre de rangées',
+                      description: 'Combien de ces rangées afficher (1 à 5)',
                       icon: Icons.format_list_numbered,
                       values: SinceYouWatchedNumRows.values,
                       labelOf: (v) => v.displayName,

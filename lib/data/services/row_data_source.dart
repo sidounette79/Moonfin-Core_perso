@@ -2681,7 +2681,7 @@ class RowDataSource {
     if (sourceIdx >= baseItems.length) {
       return HomeRow(
         id: 'sinceYouWatched$rowIndex',
-        title: 'Since you watched',
+        title: 'Parce que tu as regardé',
         rowType: HomeRowType.latestMedia,
         items: const [],
       );
@@ -2750,7 +2750,7 @@ class RowDataSource {
 
     return HomeRow(
       id: rowId,
-      title: 'Since you watched "$baseItemName"',
+      title: 'Parce que tu as regardé « $baseItemName »',
       rowType: HomeRowType.latestMedia,
       items: recommendedItems.take(15).toList(),
       totalCount: recommendedItems.length,
