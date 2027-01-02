@@ -604,6 +604,7 @@ void registerPlaybackModule() {
       explicitAudioIndex: explicitIndex,
       lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
       lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+      avoidTrueHd: prefs.avoidTrueHdPlayback,
     );
   };
 
@@ -646,6 +647,7 @@ void registerPlaybackModule() {
           : null,
       lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
       lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+      avoidTrueHd: prefs.avoidTrueHdPlayback,
     );
 
     final activeAudioStream = audioStreams.firstWhere(

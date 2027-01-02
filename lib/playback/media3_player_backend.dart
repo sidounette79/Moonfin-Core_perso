@@ -1305,11 +1305,19 @@ class Media3PlayerBackend extends PlayerBackend {
     final maxBitrate = int.tryParse(_prefs.resolveMaxBitrate());
     final maxResolution = _prefs.get(UserPreferences.maxVideoResolution);
     final audioCapabilityProfile = _prefs.detectedAudioCapabilities;
+    final avoidTrueHd = _prefs.avoidTrueHdPlayback;
+    final audioFallbackCodec = _prefs.resolveAudioFallbackCodec();
 
     return DeviceProfileBuilder.build(
       maxBitrateMbps: maxBitrate,
       audioCapabilityProfile: audioCapabilityProfile,
-      audioFallbackCodec: _prefs.resolveAudioFallbackCodec(),
+      // Left on auto the server re-encodes TrueHD to AAC 7.1, which lands back
+      // on the 8ch PCM output this is meant to avoid.
+      audioFallbackCodec:
+          avoidTrueHd && audioFallbackCodec == AudioFallbackCodec.auto
+          ? AudioFallbackCodec.ac3
+          : audioFallbackCodec,
+      playerDecodesTrueHd: !avoidTrueHd,
       ac3PassthroughEnabled: _prefs.resolveAc3PassthroughEnabled(),
       eac3PassthroughEnabled: _prefs.resolveEac3PassthroughEnabled(),
       dtsCorePassthroughEnabled: _prefs.resolveDtsCorePassthroughEnabled(),

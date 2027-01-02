@@ -47,6 +47,7 @@ int? highlightedAudioIndex({
     explicitAudioIndex: null,
     lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
     lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+    avoidTrueHd: prefs.avoidTrueHdPlayback,
   );
 }
 

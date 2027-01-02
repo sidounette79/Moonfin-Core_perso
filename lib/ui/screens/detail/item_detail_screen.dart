@@ -8700,6 +8700,7 @@ class DetailActionButtonsState extends State<DetailActionButtons> {
       explicitAudioIndex: null,
       lastExplicitAudioIndex: manager.lastExplicitAudioIndex,
       lastExplicitAudioTitle: manager.lastExplicitAudioTitle,
+      avoidTrueHd: prefs.avoidTrueHdPlayback,
     );
   }
 

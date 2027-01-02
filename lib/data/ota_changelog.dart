@@ -76,7 +76,14 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '02.01 21h51',
+    title: 'Voix perdues sur les films en TrueHD 7.1 (En eaux très troubles) : '
+        'quand la box ne sait pas transmettre le TrueHD, l\'app prend d\'office '
+        'la piste AC3 de la même langue, ou Emby convertit le son.',
+  ),
+  OtaChangelogEntry(
     date: '02.01 14h18',
+    patchNumber: 21,
     title: 'Accueil vide sur tablette et téléphone : l\'app pouvait rester '
         'bloquée « hors ligne » après une veille. Elle revérifie maintenant '
         'toute seule, et « Réessayer » aussi. Les épisodes en avant-première '

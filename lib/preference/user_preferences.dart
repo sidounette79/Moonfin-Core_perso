@@ -860,6 +860,34 @@ class UserPreferences extends ChangeNotifier {
         profile,
       );
 
+  /// Whether TrueHD has to be kept away from the player: it would decode it to
+  /// 8ch PCM while the HDMI sink is being fed bitstreams for everything else.
+  /// 02.01, Sid : sur le Google TV Streamer (qui ne sait pas transmettre le
+  /// TrueHD) branché à la barre de son, les voix disparaissaient. On prend la
+  /// piste AC3/EAC3 du fichier, sinon le serveur convertit, comme l'app Emby.
+  ///
+  /// A device that bitstreams TrueHD, a phone, a stereo downmix and a manual
+  /// TrueHD toggle all answer false.
+  bool get avoidTrueHdPlayback {
+    if (!PlatformDetection.isAndroid) return false;
+    if (get(playbackEnginePreference) != PlaybackEnginePreference.media3) {
+      return false;
+    }
+    if (get(downmixToStereo)) return false;
+    return shouldAvoidTrueHd(
+      profile: detectedAudioCapabilities,
+      passthroughCodecs: resolvedPassthroughCodecs(),
+    );
+  }
+
+  static bool shouldAvoidTrueHd({
+    required AudioCapabilityProfile profile,
+    required Set<PassthroughCodec> passthroughCodecs,
+  }) =>
+      profile.isBitstreamRoute &&
+      passthroughCodecs.contains(PassthroughCodec.ac3) &&
+      !passthroughCodecs.contains(PassthroughCodec.trueHd);
+
   /// The effective passthrough codec set for the current mode, in wire form
   /// for the native player and the mpv spdif synthesis.
   Set<PassthroughCodec> resolvedPassthroughCodecs([

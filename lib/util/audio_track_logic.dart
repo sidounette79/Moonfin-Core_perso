@@ -41,6 +41,7 @@ int? computeEffectiveAudioIndex({
   int? explicitAudioIndex,
   int? lastExplicitAudioIndex,
   String? lastExplicitAudioTitle,
+  bool avoidTrueHd = false,
 }) {
   final streams = audioStreams.where((s) => s['Type'] == 'Audio').toList();
   if (streams.isEmpty) return null;
@@ -63,11 +64,25 @@ int? computeEffectiveAudioIndex({
     }
   }
 
+  // Only automatic picks go through here. A track the viewer chose is
+  // returned as is by the steps above and below.
+  int? pick(List<Map<String, dynamic>> group) {
+    final ranked = _rankAudioCandidates(
+      group,
+      preferDefaultAudioTrack,
+      preferAudioDescription,
+    );
+    final chosen = avoidTrueHd
+        ? _bitstreamTwinOfTrueHd(ranked, candidates) ?? ranked
+        : ranked;
+    return chosen['Index'] as int?;
+  }
+
   // 4. Prefer Default Audio Track
   if (preferDefaultAudioTrack) {
     final defaultTracks = candidates.where((s) => s['IsDefault'] == true).toList();
     if (defaultTracks.isNotEmpty) {
-      return _rankAudioCandidates(defaultTracks, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
+      return pick(defaultTracks);
     }
   }
 
@@ -92,7 +107,7 @@ int? computeEffectiveAudioIndex({
       );
       if (m.isNotEmpty) return m['Index'] as int?;
     }
-    return _rankAudioCandidates(preferredMatches, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
+    return pick(preferredMatches);
   }
 
   // 6. Match fallback language
@@ -114,7 +129,7 @@ int? computeEffectiveAudioIndex({
       );
       if (m.isNotEmpty) return m['Index'] as int?;
     }
-    return _rankAudioCandidates(fallbackMatches, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
+    return pick(fallbackMatches);
   }
 
   // 7. Match English fallback
@@ -136,12 +151,60 @@ int? computeEffectiveAudioIndex({
       );
       if (m.isNotEmpty) return m['Index'] as int?;
     }
-    return _rankAudioCandidates(englishMatches, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
+    return pick(englishMatches);
   }
 
   // 8. Fall back to default track or first candidate
-  return _rankAudioCandidates(candidates, preferDefaultAudioTrack, preferAudioDescription)['Index'] as int?;
+  return pick(candidates);
 }
+
+const _trueHdCodecs = {'truehd', 'mlp'};
+const _dolbyBitstreamCodecs = {'eac3', 'ac3'};
+
+/// The Dolby Digital track that says the same thing as a TrueHD one, for a
+/// device that can't bitstream TrueHD. 02.01, Sid : « la musique c'est bon,
+/// mais pas les voix » - le Google TV Streamer décode le TrueHD 7.1 et
+/// l'envoie en PCM 8 canaux, et la barre de son perd le canal central ; la
+/// piste AC3 du même film passe telle quelle et tout s'entend.
+///
+/// Null when [chosen] isn't TrueHD or when nothing equivalent exists, in which
+/// case the device profile gets the server to convert the sound instead. A
+/// stereo track or the other French dub (VFF/VFQ) isn't equivalent.
+Map<String, dynamic>? _bitstreamTwinOfTrueHd(
+  Map<String, dynamic> chosen,
+  List<Map<String, dynamic>> candidates,
+) {
+  if (!_trueHdCodecs.contains(_codecOf(chosen))) return null;
+  final language = toIso3Language(
+    normalizeLanguage(chosen['Language']?.toString()),
+  );
+  final chosenChannels = chosen['Channels'] as int? ?? 0;
+  final minChannels = chosenChannels > 6 ? 6 : chosenChannels;
+  final twins = candidates
+      .where(
+        (s) =>
+            _dolbyBitstreamCodecs.contains(_codecOf(s)) &&
+            toIso3Language(normalizeLanguage(s['Language']?.toString())) ==
+                language &&
+            (s['Channels'] as int? ?? 0) >= minChannels &&
+            _isQuebecDub(s) == _isQuebecDub(chosen) &&
+            isAudioDescriptionAudioStream(s) ==
+                isAudioDescriptionAudioStream(chosen),
+      )
+      .toList();
+  if (twins.isEmpty) return null;
+  return _rankAudioCandidates(twins, false, false);
+}
+
+String _codecOf(Map<String, dynamic> stream) =>
+    stream['Codec']?.toString().toLowerCase() ?? '';
+
+bool _isQuebecDub(Map<String, dynamic> stream) => RegExp(
+  r'vfq|qu[ée]b|canad|fr-ca',
+  caseSensitive: false,
+).hasMatch(
+  '${stream['Title']} ${stream['DisplayTitle']} ${stream['Language']}',
+);
 
 String? _trackTitle(Map<String, dynamic> stream) {
   final t = stream['Title']?.toString();
