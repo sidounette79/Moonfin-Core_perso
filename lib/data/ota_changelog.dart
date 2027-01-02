@@ -76,7 +76,15 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
+    date: '02.01 14h15',
+    title: 'Accueil vide sur tablette et téléphone : l\'app pouvait rester '
+        'bloquée « hors ligne » après une veille. Elle revérifie maintenant '
+        'toute seule, et « Réessayer » aussi. Les épisodes en avant-première '
+        '(Cauchemar en cuisine S17E1) ne sont plus « Aucun épisode chargé ».',
+  ),
+  OtaChangelogEntry(
     date: '02.01 13h29',
+    patchNumber: 20,
     title: 'Avertissement avant de demander un titre déjà vu : bannière '
         '« DÉJÀ VU » ou « DE LA MERDE ! » et bouton « Télécharger quand '
         'même », comme dans Patoune TV.',

@@ -16,7 +16,9 @@ bool isEligibleNextEpisodeCandidateRaw(
   if (_isExplicitPlaceholder(raw)) {
     return false;
   }
-  if (_isFuturePremiere(raw, now: now)) {
+  // Une avant-première (M6+, Canal+…) a sa date de diffusion dans le futur mais
+  // son fichier est déjà là : la date n'écarte que ce qui n'a pas de fichier.
+  if (!_hasKnownFile(raw) && _isFuturePremiere(raw, now: now)) {
     return false;
   }
   if (!_hasPlayableMediaSources(raw)) {
@@ -26,6 +28,15 @@ bool isEligibleNextEpisodeCandidateRaw(
     return false;
   }
   return true;
+}
+
+/// Appelé après [_isExplicitPlaceholder], qui écarte déjà les épisodes
+/// annoncés sans fichier. Emby tait `LocationType` pour un fichier présent,
+/// c'est donc la durée, lue dans le fichier, qui le prouve.
+bool _hasKnownFile(Map<String, dynamic> raw) {
+  final mediaSources = raw['MediaSources'] as List?;
+  if (mediaSources != null) return mediaSources.isNotEmpty;
+  return (_toInt(raw['RunTimeTicks']) ?? 0) > 0;
 }
 
 bool _isExplicitPlaceholder(Map<String, dynamic> raw) {

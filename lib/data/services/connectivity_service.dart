@@ -104,6 +104,7 @@ class ConnectivityService extends ChangeNotifier {
       }
     } else {
       _serverReachable = false;
+      _scheduleRetry();
     }
     _initialCheckDone = true;
     notifyListeners();
@@ -118,11 +119,13 @@ class ConnectivityService extends ChangeNotifier {
     _isCellularOnly = _cellularOnly(results);
 
     if (!_isOnline) {
-      _retryTimer?.cancel();
+      _recheckDebounce?.cancel();
       if (wasOnline) {
         _serverReachable = false;
+        _retryAttempt = 0;
         notifyListeners();
       }
+      _scheduleRetry();
       return;
     }
 
@@ -142,7 +145,21 @@ class ConnectivityService extends ChangeNotifier {
 
   /// Called when the app returns to the foreground. Runs a sync that was
   /// deferred while the app was backgrounded.
+  ///
+  /// Android ne transmet pas les changements de réseau à une app en arrière-
+  /// plan : une tablette qui perd le Wi-Fi en veille puis le retrouve gardait
+  /// le verdict « hors ligne » au réveil, avec un accueil vide (02.01).
   void onAppResumed() {
+    if (!canReachServer) {
+      _pendingSync = false;
+      _retryAttempt = 0;
+      unawaited(
+        recheckNow().then((_) {
+          if (canReachServer) _triggerSync();
+        }),
+      );
+      return;
+    }
     if (!_pendingSync) return;
     _pendingSync = false;
     _triggerSync();
@@ -206,7 +223,10 @@ class ConnectivityService extends ChangeNotifier {
       .whenComplete(() => _inFlightProbe = null);
 
   Future<void> _probeServer() async {
-    if (!GetIt.instance.isRegistered<MediaServerClient>()) return;
+    if (!GetIt.instance.isRegistered<MediaServerClient>()) {
+      if (!_serverReachable) _scheduleRetry();
+      return;
+    }
     final client = GetIt.instance<MediaServerClient>();
     final wasReachable = _serverReachable;
     Object? failure;
@@ -223,6 +243,7 @@ class ConnectivityService extends ChangeNotifier {
         failure = e;
       }
     }
+    if (_disposed) return;
     _serverReachable = failure == null;
     if (!_serverReachable && wasReachable) {
       ServerLog.network(
@@ -247,10 +268,11 @@ class ConnectivityService extends ChangeNotifier {
     final delay = _retryBase * (1 << _retryAttempt);
     _retryTimer = Timer(delay < _retryCap ? delay : _retryCap, () {
       _retryTimer = null;
-      if (!_isOnline || _serverReachable) return;
+      if (canReachServer) return;
       if (_retryAttempt < 6) _retryAttempt++;
-      _checkServerReachability().then((_) {
-        if (_serverReachable) _triggerSync();
+      // Demande aussi l'état du réseau : l'événement de retour peut manquer.
+      recheckNow().then((_) {
+        if (canReachServer) _triggerSync();
       });
     });
   }
@@ -277,21 +299,29 @@ class ConnectivityService extends ChangeNotifier {
     return result;
   }
 
-  Future<void> recheckNow() async {
+  /// [trustDevice] à false sonde le serveur même si l'appareil se dit hors
+  /// ligne, et la réponse du serveur fait foi : c'est le bouton « Réessayer ».
+  Future<void> recheckNow({bool trustDevice = true}) async {
     final results = await _connectivity.checkConnectivity();
-    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    if (_disposed) return;
+    final deviceOnline = results.any((r) => r != ConnectivityResult.none);
     _isCellularOnly = _cellularOnly(results);
-    if (_isOnline) {
+    if (deviceOnline || !trustDevice) {
+      _isOnline = true;
       await _checkServerReachability();
-    } else {
-      _retryTimer?.cancel();
-      _serverReachable = false;
-      notifyListeners();
+      if (_disposed || deviceOnline || _serverReachable) return;
     }
+    _isOnline = false;
+    _serverReachable = false;
+    _scheduleRetry();
+    notifyListeners();
   }
+
+  bool _disposed = false;
 
   @override
   void dispose() {
+    _disposed = true;
     _subscription?.cancel();
     _recheckDebounce?.cancel();
     _retryTimer?.cancel();

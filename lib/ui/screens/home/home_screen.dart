@@ -4817,8 +4817,7 @@ class _ContentRowsState extends State<_ContentRows>
             ),
             const SizedBox(height: 16),
             ElevatedButton(
-              onPressed: () =>
-                  widget.viewModel.refresh(preserveExisting: false),
+              onPressed: widget.viewModel.retryFromEmpty,
               child: Text(l10n.retryHomeRows),
             ),
           ],

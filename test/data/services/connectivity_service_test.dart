@@ -121,4 +121,51 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(probes, 0);
   });
+
+  // Android ne prévient pas une app en arrière-plan : le Wi-Fi peut être
+  // revenu sans qu'aucun événement n'arrive.
+  test('se remet en ligne seul quand l\'événement réseau a manqué', () async {
+    final service = serviceOnline(online: false);
+    addTearDown(service.dispose);
+    await service.recheckNow();
+    expect(service.canReachServer, isFalse);
+
+    when(
+      () => connectivity.checkConnectivity(),
+    ).thenAnswer((_) async => [ConnectivityResult.wifi]);
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+
+    expect(service.canReachServer, isTrue);
+  });
+
+  test('revérifie dès le retour au premier plan', () async {
+    when(
+      () => connectivity.checkConnectivity(),
+    ).thenAnswer((_) async => [ConnectivityResult.none]);
+    final service = ConnectivityService(
+      connectivity: connectivity,
+      retryBase: const Duration(seconds: 20),
+    );
+    addTearDown(service.dispose);
+    await service.recheckNow();
+    expect(service.canReachServer, isFalse);
+
+    when(
+      () => connectivity.checkConnectivity(),
+    ).thenAnswer((_) async => [ConnectivityResult.wifi]);
+    service.onAppResumed();
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(service.canReachServer, isTrue);
+  });
+
+  test('« Réessayer » croit le serveur plutôt que l\'appareil', () async {
+    final service = serviceOnline(online: false);
+    addTearDown(service.dispose);
+
+    await service.recheckNow(trustDevice: false);
+
+    expect(probes, 1);
+    expect(service.canReachServer, isTrue);
+  });
 }

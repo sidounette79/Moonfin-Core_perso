@@ -857,6 +857,17 @@ class HomeViewModel extends ChangeNotifier {
     await load(preserveExisting: preserveExisting);
   }
 
+  /// Le bouton « Réessayer » de l'accueil vide. Le verdict « hors ligne » peut
+  /// être périmé : sans nouvelle sonde, le rechargement redonnait le même vide.
+  Future<void> retryFromEmpty() async {
+    if (_isOffline) {
+      await GetIt.instance<ConnectivityService>().recheckNow(
+        trustDevice: false,
+      );
+    }
+    await refresh(preserveExisting: false);
+  }
+
   /// Lightweight refresh for returning to home from a pushed route. Viewing or
   /// playing an item only changes the resume and next-up rows, so this refetches
   /// just those and updates them in place, leaving every other row (and its

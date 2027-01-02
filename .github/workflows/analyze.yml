@@ -14,7 +14,7 @@ name: Analyze CARBA TV
 
 on:
   push:
-    branches: [carba-tv-changes]
+    branches: [carba-tv-changes, 'essai/**']
 
 env:
   FLUTTER_VERSION: '3.47.2'
@@ -52,3 +52,9 @@ jobs:
 
       - name: Analyze
         run: flutter analyze
+
+      - name: Tests ciblés (connexion, épisodes lisibles)
+        run: >-
+          flutter test
+          test/data/services/connectivity_service_test.dart
+          test/util/episode_playability_test.dart
