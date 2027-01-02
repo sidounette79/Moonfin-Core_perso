@@ -76,7 +76,7 @@ class OtaChangelogEntry {
 /// À tenir à jour à CHAQUE push sur `carba-tv-changes`.
 const otaChangelog = [
   OtaChangelogEntry(
-    date: '02.01 14h15',
+    date: '02.01 14h18',
     title: 'Accueil vide sur tablette et téléphone : l\'app pouvait rester '
         'bloquée « hors ligne » après une veille. Elle revérifie maintenant '
         'toute seule, et « Réessayer » aussi. Les épisodes en avant-première '
