@@ -58,3 +58,6 @@ jobs:
           flutter test
           test/data/services/connectivity_service_test.dart
           test/util/episode_playability_test.dart
+          test/util/avoid_truehd_test.dart
+          test/util/audio_track_logic_test.dart
+          test/playback/device_profile_builder_test.dart
